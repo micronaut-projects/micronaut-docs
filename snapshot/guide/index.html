@@ -24,7 +24,7 @@
         }
     </script>
     <style type="text/css">
-        .lang-java { display: block }; .lang-python { display: block }; .lang-kotlin { display: block }; .lang-groovy { display: block }; .lang-scala { display: block }; 
+        
     </style>
 </head>
 
@@ -9280,7 +9280,9 @@ micronaut.executors.scheduled.core-pool-size=30</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {executors = {scheduled = {type = "scheduled", core-pool-size = 30}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.executors.scheduled]
+type = "scheduled"
+core-pool-size = 30</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -14132,7 +14134,8 @@ micronaut.introspection.allow-reflection[1]=com.example.legacy.Order</code></pre
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {introspection = {allow-reflection = ["com.example.model.*", "com.example.legacy.Order"]}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.introspection]
+allow-reflection = ["com.example.model.*", "com.example.legacy.Order"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -14206,7 +14209,19 @@ micronaut.introspection.reflective[1].indexed[0].member=value</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {introspection = {reflective = [{types = "com.example.model.*", access-kind = "FIELD", visibility = "ANY", excludes = "password"}, {types = "com.example.api.*", excluded-annotations = "com.example.Internal", indexed = [{annotation = "com.fasterxml.jackson.annotation.JsonProperty", member = "value"}]}]}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[[micronaut.introspection.reflective]]
+types = "com.example.model.*"
+access-kind = "FIELD"
+visibility = "ANY"
+excludes = "password"
+
+[[micronaut.introspection.reflective]]
+types = "com.example.api.*"
+excluded-annotations = "com.example.Internal"
+
+[[micronaut.introspection.reflective.indexed]]
+annotation = "com.fasterxml.jackson.annotation.JsonProperty"
+member = "value"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -14314,7 +14329,11 @@ micronaut.serde.included-introspection-packages[0]=com.example.model</code></pre
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {introspection = {allow-reflection = ["com.example.model.*"]}, serde = {included-introspection-packages = ["com.example.model"]}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.introspection]
+allow-reflection = ["com.example.model.*"]
+
+[micronaut.serde]
+included-introspection-packages = ["com.example.model"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -15728,7 +15747,12 @@ micronaut.config.import[2]=optional:env://MY_APP_INLINE_CONFIG</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {config = {import = ["file:///etc/myapp/shared", "classpath://overrides.yml", "optional:env://MY_APP_INLINE_CONFIG"]}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config]
+import = [
+  "file:///etc/myapp/shared",
+  "classpath://overrides.yml",
+  "optional:env://MY_APP_INLINE_CONFIG",
+]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -16505,7 +16529,12 @@ datasources.default.driverClassName=${JDBC_DRIVER:com.mysql.cj.jdbc.Driver}</cod
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">datasources = {default = {url = "${JDBC_URL:`jdbc:mysql://localhost:3306/db`}", username = "${JDBC_USER:root}", password = "${JDBC_PASSWORD:}", dialect = "MYSQL", driverClassName = "${JDBC_DRIVER:com.mysql.cj.jdbc.Driver}"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[datasources.default]
+url = "${JDBC_URL:`jdbc:mysql://localhost:3306/db`}"
+username = "${JDBC_USER:root}"
+password = "${JDBC_PASSWORD:}"
+dialect = "MYSQL"
+driverClassName = "${JDBC_DRIVER:com.mysql.cj.jdbc.Driver}"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -16612,7 +16641,8 @@ Programmatic usage is also possible via the <a href="../api/io/micronaut/context
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">myapp = {endpoint = "http://${micronaut.server.host}:${micronaut.server.port}/foo"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[myapp]
+endpoint = "http://${micronaut.server.host}:${micronaut.server.port}/foo"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -16664,7 +16694,8 @@ Programmatic usage is also possible via the <a href="../api/io/micronaut/context
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">myapp = {endpoint = "http://${micronaut.server.host:localhost}:${micronaut.server.port:8080}/foo"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[myapp]
+endpoint = "http://${micronaut.server.host:localhost}:${micronaut.server.port:8080}/foo"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -16713,7 +16744,8 @@ Programmatic usage is also possible via the <a href="../api/io/micronaut/context
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">myapp = {endpoint = "${server.address:`http://localhost:8080`}/foo"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[myapp]
+endpoint = "${server.address:`http://localhost:8080`}/foo"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -16941,7 +16973,11 @@ micronaut.application.instance.id=${random.shortuuid}</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {application = {name = "myapplication", instance = {id = "${random.shortuuid}"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.application]
+name = "myapplication"
+
+[micronaut.application.instance]
+id = "${random.shortuuid}"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -17063,7 +17099,9 @@ instance.count=${random.int(5)}</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">instance = {id = "${random.int[5,10]}", count = "${random.int(5)}"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[instance]
+id = "${random.int[5,10]}"
+count = "${random.int(5)}"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -17507,8 +17545,14 @@ jpa:
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">datasources = {default = {name = "mydb"}}
-jpa = {default = {properties = {hibernate = {hbm2ddl = {auto = "update"}, show_sql = true}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[datasources.default]
+name = "mydb"
+
+[jpa.default.properties.hibernate]
+show_sql = true
+
+[jpa.default.properties.hibernate.hbm2ddl]
+auto = "update"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -19126,7 +19170,8 @@ public class EngineConfig {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {read-timeout = "15s"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+read-timeout = "15s"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -19199,7 +19244,9 @@ my.app.urls[1]=http://bar.com</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">my = {app = {integers = [1, 2], urls = ["http://foo.com", "http://bar.com"]}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[my.app]
+integers = [1, 2]
+urls = ["http://foo.com", "http://bar.com"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -24892,7 +24939,8 @@ runtime = [
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {caches = {my-cache = {maximum-size = 20}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.caches.my-cache]
+maximum-size = 20</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -25607,7 +25655,14 @@ micronaut.retry.policies.books.excludes[0]=java.io.FileNotFoundException</code><
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {retry = {policies = {books = {attempts = 5, delay = "200ms", multiplier = 2, max-delay = "10s", jitter = 0.1, includes = ["java.io.IOException"], excludes = ["java.io.FileNotFoundException"]}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.retry.policies.books]
+attempts = 5
+delay = "200ms"
+multiplier = 2
+max-delay = "10s"
+jitter = 0.1
+includes = ["java.io.IOException"]
+excludes = ["java.io.FileNotFoundException"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -25796,7 +25851,9 @@ micronaut.retry.circuit-breakers.inventory.attempts=1</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {retry = {circuit-breakers = {inventory = {reset = "30s", attempts = 1}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.retry.circuit-breakers.inventory]
+reset = "30s"
+attempts = 1</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -26150,7 +26207,12 @@ micronaut.retry.circuit-breakers.shipping.skip-on[0]=java.util.NoSuchElementExce
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {retry = {circuit-breakers = {shipping = {reset = "30s", request-volume-threshold = 4, failure-ratio = 0.5, success-threshold = 2, skip-on = ["java.util.NoSuchElementException"]}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.retry.circuit-breakers.shipping]
+reset = "30s"
+request-volume-threshold = 4
+failure-ratio = 0.5
+success-threshold = 2
+skip-on = ["java.util.NoSuchElementException"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -26712,7 +26774,9 @@ micronaut.executors.scheduled.core-pool-size=30</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {executors = {scheduled = {type = "scheduled", core-pool-size = 30}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.executors.scheduled]
+type = "scheduled"
+core-pool-size = 30</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -27334,7 +27398,8 @@ Without explicit port configuration, the port will be 8080, unless the applicati
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {port = 8086}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+port = 8086</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -27401,7 +27466,8 @@ This is also configurable from an environment variable, e.g. <code>MICRONAUT_SER
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {port = -1}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+port = -1</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -28378,7 +28444,8 @@ The <code>request</code> variable in the expression is an instance of <a href=".
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {dispatch-options-requests = true}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+dispatch-options-requests = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -31543,7 +31610,8 @@ micronaut.codec.json.additional-types[1]=...</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {codec = {json = {additional-types = ["text/javascript", "..."]}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.codec.json]
+additional-types = ["text/javascript", "..."]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -31628,7 +31696,9 @@ micronaut.executors.io.nThreads=75</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {executors = {io = {type = "fixed", nThreads = 75}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.executors.io]
+type = "fixed"
+nThreads = 75</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -33531,7 +33601,8 @@ You can customize the output in various ways, such as using <a href="https://git
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">jackson = {serializationInclusion = "ALWAYS"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[jackson]
+serializationInclusion = "ALWAYS"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -33600,7 +33671,13 @@ jackson.deserialization-features.failOnUnknownProperties=false</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">jackson = {serialization-features = {indentOutput = true, writeDatesAsTimestamps = false}, deserialization-features = {useBigIntegerForInts = true, failOnUnknownProperties = false}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[jackson.serialization-features]
+indentOutput = true
+writeDatesAsTimestamps = false
+
+[jackson.deserialization-features]
+useBigIntegerForInts = true
+failOnUnknownProperties = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -33763,7 +33840,9 @@ jackson.deserialization.useBigDecimalForFloats=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">jackson = {deserialization = {useBigIntegerForInts = true, useBigDecimalForFloats = true}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[jackson.deserialization]
+useBigIntegerForInts = true
+useBigDecimalForFloats = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -35078,7 +35157,10 @@ micronaut.router.static-resources.default.pre-compressed=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {router = {static-resources = {default = {paths = "classpath:public", mapping = "/**", pre-compressed = true}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.router.static-resources.default]
+paths = "classpath:public"
+mapping = "/**"
+pre-compressed = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -35174,7 +35256,11 @@ micronaut.router.static-resources.default.cache-max-entry-size=65536</code></pre
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {router = {static-resources = {default = {paths = "classpath:public", mapping = "/**", cache-max-entries = 256, cache-max-entry-size = 65536}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.router.static-resources.default]
+paths = "classpath:public"
+mapping = "/**"
+cache-max-entries = 256
+cache-max-entry-size = 65536</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -35966,7 +36052,8 @@ Enabling this option may expose sensitive implementation details and is not reco
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {error-response-include-message = "always"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+error-response-include-message = "always"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -36143,7 +36230,8 @@ class VersionedController {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {router = {versioning = {enabled = true}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.router.versioning]
+enabled = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -36219,7 +36307,16 @@ micronaut.router.versioning.header.names[1]=Accept-Version</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {router = {versioning = {enabled = true, parameter = {enabled = false, names = "v,api-version"}, header = {enabled = true, names = ["X-API-VERSION", "Accept-Version"]}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.router.versioning]
+enabled = true
+
+[micronaut.router.versioning.parameter]
+enabled = false
+names = "v,api-version"
+
+[micronaut.router.versioning.header]
+enabled = true
+names = ["X-API-VERSION", "Accept-Version"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -36332,7 +36429,9 @@ micronaut.router.versioning.default-version=3</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {router = {versioning = {enabled = true, default-version = 3}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.router.versioning]
+enabled = true
+default-version = 3</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -36590,7 +36689,8 @@ micronaut.http.client.versioning.default.headers[1]=X-API-VERSION</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {versioning = {default = {headers = ["Accept-Version", "X-API-VERSION"]}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client.versioning.default]
+headers = ["Accept-Version", "X-API-VERSION"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -36670,7 +36770,8 @@ micronaut.http.client.versioning.greeting-service.headers[1]=X-API-VERSION</code
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {versioning = {greeting-service = {headers = ["Accept-Version", "X-API-VERSION"]}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client.versioning.greeting-service]
+headers = ["Accept-Version", "X-API-VERSION"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -37150,7 +37251,9 @@ micronaut.server.multipart.threshold=10MB</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {multipart = {mixed = true, threshold = "10MB"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.multipart]
+mixed = true
+threshold = "10MB"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -40383,7 +40486,8 @@ public SystemFile download() {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {zero-copy-file-responses = false}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty]
+zero-copy-file-responses = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -44781,7 +44885,9 @@ micronaut.server.responses.stream.sse-heartbeat=15s</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {responses = {stream = {high-water-mark = "128KB", sse-heartbeat = "15s"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.responses.stream]
+high-water-mark = "128KB"
+sse-heartbeat = "15s"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -48898,7 +49004,8 @@ When sessions are backed by a persistent store such as Redis, after each message
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {idle-timeout = "30m"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+idle-timeout = "30m"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -48955,7 +49062,8 @@ When sessions are backed by a persistent store such as Redis, after each message
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {read-idle-timeout = "30m"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+read-idle-timeout = "30m"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -49410,7 +49518,8 @@ webSocketClient.connect(ChatClientWebSocket.class, "/chat/football/fred")
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {http-version = 2.0}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+http-version = 2.0</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -49474,7 +49583,12 @@ micronaut.server.ssl.buildSelfSigned=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {http-version = 2.0, ssl = {enabled = true, buildSelfSigned = true}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+http-version = 2.0
+
+[micronaut.server.ssl]
+enabled = true
+buildSelfSigned = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -49727,7 +49841,9 @@ micronaut.server.netty.listeners.http3Listener.port=8443</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {listeners = {http3Listener = {family = "QUIC", port = 8443}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty.listeners.http3Listener]
+family = "QUIC"
+port = 8443</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -49826,7 +49942,12 @@ micronaut.server.netty.http3.enabled=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, port = 8443}, netty = {http3 = {enabled = true}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.ssl]
+enabled = true
+port = 8443
+
+[micronaut.server.netty.http3]
+enabled = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -50338,7 +50459,9 @@ micronaut.application.training.warmup.repeat=3</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {application = {training = {warmup = {paths = ["/hello", "/books?page=1"], repeat = 3}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.application.training.warmup]
+paths = ["/hello", "/books?page=1"]
+repeat = 3</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -50668,7 +50791,18 @@ micronaut.server.netty.childOptions.autoRead=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {maxRequestSize = "1MB", host = "localhost", netty = {maxHeaderSize = "500KB", worker = {threads = 8}, childOptions = {autoRead = true}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+maxRequestSize = "1MB"
+host = "localhost"
+
+[micronaut.server.netty]
+maxHeaderSize = "500KB"
+
+[micronaut.server.netty.worker]
+threads = 8
+
+[micronaut.server.netty.childOptions]
+autoRead = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -51216,7 +51350,9 @@ micronaut.server.reject-unsupported-http-versions=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {http10-keep-alive = true, reject-unsupported-http-versions = true}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+http10-keep-alive = true
+reject-unsupported-http-versions = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -51482,7 +51618,8 @@ runtime = [
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {netty = {event-loops = {default = {transport = "io_uring,epoll,kqueue,nio"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.netty.event-loops.default]
+transport = "io_uring,epoll,kqueue,nio"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -51711,7 +51848,11 @@ micronaut.netty.event-loops.other.num-threads=10</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {worker = {event-loop-group = "other"}}}, netty = {event-loops = {other = {num-threads = 10}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty.worker]
+event-loop-group = "other"
+
+[micronaut.netty.event-loops.other]
+num-threads = 10</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -51919,7 +52060,9 @@ micronaut.executors.io.nThreads=75</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {executors = {io = {type = "fixed", nThreads = 75}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.executors.io]
+type = "fixed"
+nThreads = 75</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -52074,7 +52217,8 @@ ForkJoinPool.</p>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {netty = {event-loops = {default = {loom-carrier = true}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.netty.event-loops.default]
+loom-carrier = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -52739,7 +52883,26 @@ micronaut.server.netty.listeners.quic.event-loop-group=udp</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {netty = {event-loops = {tcp = {transport = ["nio"]}, tcp-parent = {transport = ["nio"]}, udp = {transport = ["nio"]}}}, server = {netty = {listeners = {tcp = {family = "TCP", port = 8080, event-loop-group = "tcp", parent-event-loop-group = "tcp-parent"}, quic = {family = "QUIC", port = 8443, ssl = true, event-loop-group = "udp"}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.netty.event-loops.tcp]
+transport = ["nio"]
+
+[micronaut.netty.event-loops.tcp-parent]
+transport = ["nio"]
+
+[micronaut.netty.event-loops.udp]
+transport = ["nio"]
+
+[micronaut.server.netty.listeners.tcp]
+family = "TCP"
+port = 8080
+event-loop-group = "tcp"
+parent-event-loop-group = "tcp-parent"
+
+[micronaut.server.netty.listeners.quic]
+family = "QUIC"
+port = 8443
+ssl = true
+event-loop-group = "udp"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -52915,7 +53078,14 @@ micronaut.server.netty.listeners.httpsListener.ssl=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {listeners = {httpListener = {host = "127.0.0.1", port = 8086, ssl = false}, httpsListener = {port = 8087, ssl = true}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty.listeners.httpListener]
+host = "127.0.0.1"
+port = 8086
+ssl = false
+
+[micronaut.server.netty.listeners.httpsListener]
+port = 8087
+ssl = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -53070,7 +53240,10 @@ micronaut.server.netty.listeners.unixListener.ssl=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {listeners = {unixListener = {family = "UNIX", path = "/run/micronaut.socket", ssl = true}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty.listeners.unixListener]
+family = "UNIX"
+path = "/run/micronaut.socket"
+ssl = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -53183,7 +53356,15 @@ micronaut.netty.listeners.systemd.bind=false</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {netty = {event-loops = {parent = {transport = "epoll"}, default = {transport = "epoll"}}, listeners = {systemd = {fd = 3, bind = false}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.netty.event-loops.parent]
+transport = "epoll"
+
+[micronaut.netty.event-loops.default]
+transport = "epoll"
+
+[micronaut.netty.listeners.systemd]
+fd = 3
+bind = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -53346,7 +53527,9 @@ micronaut.netty.listeners.systemd.bind=false</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {netty = {listeners = {systemd = {accepted-fd = 0, bind = false}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.netty.listeners.systemd]
+accepted-fd = 0
+bind = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -53451,7 +53634,8 @@ you must configure logback to log to <code>System.err</code> instead, and disabl
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {proxy-protocol = true}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty]
+proxy-protocol = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -53520,7 +53704,12 @@ micronaut.server.netty.listeners.internal.port=8081</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {listeners = {public = {port = 8080, proxy-protocol = true}, internal = {port = 8081}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty.listeners.public]
+port = 8080
+proxy-protocol = true
+
+[micronaut.server.netty.listeners.internal]
+port = 8081</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -53692,7 +53881,8 @@ The PROXY protocol is a TCP protocol. It does not apply to HTTP/3 (QUIC) listene
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {cross-origin-embedder-policy = "require-corp"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+cross-origin-embedder-policy = "require-corp"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -53768,7 +53958,8 @@ The PROXY protocol is a TCP protocol. It does not apply to HTTP/3 (QUIC) listene
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {cross-origin-resource-policy = "same-origin"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+cross-origin-resource-policy = "same-origin"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54033,7 +54224,8 @@ The <code>@CrossOrigin</code> annotation uses the same defaults as the applicati
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54109,7 +54301,13 @@ micronaut.server.cors.configurations.mobile=...</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true, configurations = {all = "...", web = "...", mobile = "..."}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations]
+all = "..."
+web = "..."
+mobile = "..."</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54219,7 +54417,12 @@ micronaut.server.cors.configurations.web.allowed-origins[0]=http://foo.com</code
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true, configurations = {web = {allowed-origins-regex = "^http(|s):\/\/www\.google\.com$", allowed-origins = ["http://foo.com"]}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations.web]
+allowed-origins-regex = "^http(|s):\/\/www\.google\.com$"
+allowed-origins = ["http://foo.com"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54344,7 +54547,11 @@ micronaut.server.cors.configurations.web.allowed-methods[1]=PUT</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true, configurations = {web = {allowed-methods = ["POST", "PUT"]}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations.web]
+allowed-methods = ["POST", "PUT"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54442,7 +54649,11 @@ micronaut.server.cors.configurations.web.allowed-headers[1]=Authorization</code>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true, configurations = {web = {allowed-headers = ["Content-Type", "Authorization"]}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations.web]
+allowed-headers = ["Content-Type", "Authorization"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54537,7 +54748,11 @@ micronaut.server.cors.configurations.web.exposed-headers[1]=Authorization</code>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true, configurations = {web = {exposed-headers = ["Content-Type", "Authorization"]}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations.web]
+exposed-headers = ["Content-Type", "Authorization"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54629,7 +54844,11 @@ micronaut.server.cors.configurations.web.allow-credentials=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true, configurations = {web = {allow-credentials = true}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations.web]
+allow-credentials = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54721,7 +54940,11 @@ micronaut.server.cors.configurations.web.allow-private-network=false</code></pre
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true, configurations = {web = {allow-private-network = false}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations.web]
+allow-private-network = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54813,7 +55036,11 @@ micronaut.server.cors.configurations.web.max-age=3600</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {enabled = true, configurations = {web = {max-age = 3600}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations.web]
+max-age = 3600</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54900,7 +55127,8 @@ micronaut.server.cors.configurations.web.max-age=3600</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {cors = {single-header = true}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+single-header = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -54982,7 +55210,12 @@ micronaut.certificate.self-signed.cert-a=</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, key-name = "cert-a"}}, certificate = {self-signed = {cert-a = ""}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.ssl]
+enabled = true
+key-name = "cert-a"
+
+[micronaut.certificate.self-signed]
+cert-a = ""</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -55139,7 +55372,14 @@ micronaut.certificate.file.cert-a.certificate-path=server.crt</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, key-name = "cert-a"}}, certificate = {file = {cert-a = {format = "pem", path = "server.key", certificate-path = "server.crt"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.ssl]
+enabled = true
+key-name = "cert-a"
+
+[micronaut.certificate.file.cert-a]
+format = "pem"
+path = "server.key"
+certificate-path = "server.crt"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -55308,7 +55548,13 @@ micronaut.certificate.resource.cert-a.password=mypassword</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, key-name = "cert-a"}}, certificate = {resource = {cert-a = {resource = "classpath:server.p12", password = "mypassword"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.ssl]
+enabled = true
+key-name = "cert-a"
+
+[micronaut.certificate.resource.cert-a]
+resource = "classpath:server.p12"
+password = "mypassword"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -55468,7 +55714,13 @@ micronaut.certificate.resource.cert-a.password=newPassword</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, key-name = "cert-a"}}, certificate = {resource = {cert-a = {resource = "classpath:server.keystore", password = "newPassword"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.ssl]
+enabled = true
+key-name = "cert-a"
+
+[micronaut.certificate.resource.cert-a]
+resource = "classpath:server.keystore"
+password = "newPassword"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -55584,7 +55836,10 @@ micronaut.server.ssl.client-authentication=need</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, context-name = "mtls", client-authentication = "need"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.ssl]
+enabled = true
+context-name = "mtls"
+client-authentication = "need"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -55673,7 +55928,11 @@ micronaut.server.ssl.key-exchange-groups[2]=secp256r1</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, key-name = "cert-a", protocols = ["TLSv1.3"], key-exchange-groups = ["X25519MLKEM768", "x25519", "secp256r1"]}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.ssl]
+enabled = true
+key-name = "cert-a"
+protocols = ["TLSv1.3"]
+key-exchange-groups = ["X25519MLKEM768", "x25519", "secp256r1"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -55784,7 +56043,10 @@ micronaut.server.ssl.pqc-policy=strict</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, key-name = "cert-a", pqc-policy = "strict"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.ssl]
+enabled = true
+key-name = "cert-a"
+pqc-policy = "strict"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -55869,7 +56131,12 @@ micronaut.server.dual-protocol=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, build-self-signed = true}, dual-protocol = true}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+dual-protocol = true
+
+[micronaut.server.ssl]
+enabled = true
+build-self-signed = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -55954,7 +56221,13 @@ micronaut.server.http-to-https-redirect=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {ssl = {enabled = true, build-self-signed = true}, dual-protocol = true, http-to-https-redirect = true}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server]
+dual-protocol = true
+http-to-https-redirect = true
+
+[micronaut.server.ssl]
+enabled = true
+build-self-signed = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -56051,7 +56324,10 @@ micronaut.server.netty.access-logger.log-format=common</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {access-logger = {enabled = true, logger-name = "my-access-logger", log-format = "common"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty.access-logger]
+enabled = true
+logger-name = "my-access-logger"
+log-format = "common"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -56151,7 +56427,11 @@ micronaut.server.netty.access-logger.exclusions[1]=/path/.+</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {server = {netty = {access-logger = {enabled = true, logger-name = "my-access-logger", log-format = "common", exclusions = ["/health", "/path/.+"]}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.netty.access-logger]
+enabled = true
+logger-name = "my-access-logger"
+log-format = "common"
+exclusions = ["/health", "/path/.+"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -56831,7 +57111,8 @@ runtime = [
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {ssl = {endpoint-identification = false}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client.ssl]
+endpoint-identification = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -57370,7 +57651,11 @@ micronaut.http.services.otherClient.logger-name=other.client</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {logger-name = "mylogger"}, services = {otherClient = {logger-name = "other.client"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+logger-name = "mylogger"
+
+[micronaut.http.services.otherClient]
+logger-name = "other.client"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -58654,7 +58939,8 @@ headlineStream.subscribe(new Subscriber&lt;Headline&gt;() {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {read-timeout = "5s"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+read-timeout = "5s"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -58729,7 +59015,9 @@ micronaut.http.services.foo.read-timeout=5s</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {urls = ["http://foo1", "http://foo2"], read-timeout = "5s"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+urls = ["http://foo1", "http://foo2"]
+read-timeout = "5s"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -59051,7 +59339,13 @@ micronaut.http.services.foo.pool.max-connections=50</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {urls = ["http://foo1", "http://foo2"], pool = {max-concurrent-http1-connections = 50, enabled = true, max-connections = 50}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+urls = ["http://foo1", "http://foo2"]
+
+[micronaut.http.services.foo.pool]
+max-concurrent-http1-connections = 50
+enabled = true
+max-connections = 50</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -59161,7 +59455,8 @@ micronaut.http.services.foo.pool.max-connections=50</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {netty = {event-loops = {default = {num-threads = 10}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.netty.event-loops.default]
+num-threads = 10</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -59328,7 +59623,8 @@ micronaut.http.services.foo.pool.max-connections=50</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {netty = {event-loops = {other = {num-threads = 10}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.netty.event-loops.other]
+num-threads = 10</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -59397,7 +59693,8 @@ micronaut.http.services.foo.pool.max-connections=50</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {event-loop-group = "other"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+event-loop-group = "other"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -59477,7 +59774,11 @@ micronaut.http.client.proxy-password=secret</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {proxy-type = "http", proxy-address = "proxy.example.com:3128", proxy-username = "user", proxy-password = "secret"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+proxy-type = "http"
+proxy-address = "proxy.example.com:3128"
+proxy-username = "user"
+proxy-password = "secret"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -59567,7 +59868,14 @@ micronaut.http.client.proxy-ssl.trust-store.type=PKCS12</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {proxy-type = "http", proxy-address = "proxy.example.com:3129", proxy-ssl = {trust-store = {path = "classpath:proxy-truststore.p12", password = "secret", type = "PKCS12"}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+proxy-type = "http"
+proxy-address = "proxy.example.com:3129"
+
+[micronaut.http.client.proxy-ssl.trust-store]
+path = "classpath:proxy-truststore.p12"
+password = "secret"
+type = "PKCS12"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -62223,7 +62531,8 @@ headlines.close() // <b class="conum">(3)</b></code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {read-idle-timeout = "10m"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+read-idle-timeout = "10m"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -62750,7 +63059,8 @@ interface PetClient extends PetOperations {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">pet = {client = {id = "foo"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[pet.client]
+id = "foo"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -62841,7 +63151,8 @@ interface PetClient extends PetOperations {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">jackson = {serialization = {indentOutput = true}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[jackson.serialization]
+indentOutput = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -63804,7 +64115,8 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {http-version = 2.0}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+http-version = 2.0</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -63891,7 +64203,8 @@ ReactorHttpClient client;</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {client = {alpn-modes = ["h3"]}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+alpn-modes = ["h3"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -64134,7 +64447,22 @@ micronaut.certificate.file.cert-a.certificate-path=/path/to/server.crt.pem</code
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {ssl = {enabled = true}, server = {ssl = {key-name = "cert-a", key = {password = ""}}}, http = {client = {ssl = {trust-name = "cert-a"}}}, certificate = {file = {cert-a = {format = "pem", path = "/path/to/server.key.pem", certificate-path = "/path/to/server.crt.pem"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.ssl]
+enabled = true
+
+[micronaut.server.ssl]
+key-name = "cert-a"
+
+[micronaut.server.ssl.key]
+password = ""
+
+[micronaut.http.client.ssl]
+trust-name = "cert-a"
+
+[micronaut.certificate.file.cert-a]
+format = "pem"
+path = "/path/to/server.key.pem"
+certificate-path = "/path/to/server.crt.pem"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -64291,7 +64619,20 @@ micronaut.certificate.resource.trust-a.resource=string:-----BEGIN CERTIFICATE---
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {ssl = {enabled = true}, server = {ssl = {key-name = "cert-a"}}, http = {client = {ssl = {trust-name = "trust-a"}}}, certificate = {resource = {cert-a = {resource = "string:-----BEGIN PRIVATE KEY-----\n...base64...\n-----END PRIVATE KEY-----\n-----BEGIN CERTIFICATE-----\n...base64...\n-----END CERTIFICATE-----\n"}, trust-a = {resource = "string:-----BEGIN CERTIFICATE-----\n...base64...\n-----END CERTIFICATE-----\n"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.ssl]
+enabled = true
+
+[micronaut.server.ssl]
+key-name = "cert-a"
+
+[micronaut.http.client.ssl]
+trust-name = "trust-a"
+
+[micronaut.certificate.resource.cert-a]
+resource = "string:-----BEGIN PRIVATE KEY-----\n...base64...\n-----END PRIVATE KEY-----\n-----BEGIN CERTIFICATE-----\n...base64...\n-----END CERTIFICATE-----\n"
+
+[micronaut.certificate.resource.trust-a]
+resource = "string:-----BEGIN CERTIFICATE-----\n...base64...\n-----END CERTIFICATE-----\n"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -64470,7 +64811,22 @@ micronaut.certificate.self-signed.cert-client.subject=CN=foo</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {ssl = {enabled = true}, server = {ssl = {key-name = "cert-server", trust-name = "cert-client", client-authentication = "need"}}, http = {client = {ssl = {key-name = "cert-client", trust-name = "cert-server"}}}, certificate = {self-signed = {cert-server = {}, cert-client = {subject = "CN=foo"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.ssl]
+enabled = true
+
+[micronaut.server.ssl]
+key-name = "cert-server"
+trust-name = "cert-client"
+client-authentication = "need"
+
+[micronaut.http.client.ssl]
+key-name = "cert-client"
+trust-name = "cert-server"
+
+[micronaut.certificate.self-signed.cert-server]
+
+[micronaut.certificate.self-signed.cert-client]
+subject = "CN=foo"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -64928,7 +65284,10 @@ micronaut.executors.my-pool.propagate-context=false</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {executors = {my-pool = {type = "fixed", number-of-threads = 4, propagate-context = false}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.executors.my-pool]
+type = "fixed"
+number-of-threads = 4
+propagate-context = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -65073,7 +65432,8 @@ scope.close();</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {propagation = "scoped-value"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut]
+propagation = "scoped-value"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -65375,7 +65735,8 @@ record MyContextElement(String value) implements PropagatedContextElement { }</c
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">reactor = {enable-automatic-context-propagation = false}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[reactor]
+enable-automatic-context-propagation = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -65885,8 +66246,14 @@ consul:
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {application = {name = "hello-world"}, config-client = {enabled = true}}
-consul = {client = {defaultZone = "${CONSUL_HOST:localhost}:${CONSUL_PORT:8500}"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.application]
+name = "hello-world"
+
+[micronaut.config-client]
+enabled = true
+
+[consul.client]
+defaultZone = "${CONSUL_HOST:localhost}:${CONSUL_PORT:8500}"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66061,7 +66428,8 @@ The <a href="../api/io/micronaut/discovery/config/ConfigDiscoveryConfiguration.h
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">consul = {client = {config = {format = "JSON"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[consul.client.config]
+format = "JSON"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66146,7 +66514,8 @@ EOF</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">consul = {client = {config = {format = "FILE"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[consul.client.config]
+format = "FILE"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66234,8 +66603,17 @@ vault:
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {application = {name = "hello-world"}, config-client = {enabled = true}}
-vault = {client = {uri = "http://localhost:8200", config = {enabled = true}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.application]
+name = "hello-world"
+
+[micronaut.config-client]
+enabled = true
+
+[vault.client]
+uri = "http://localhost:8200"
+
+[vault.client.config]
+enabled = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66391,8 +66769,17 @@ spring:
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {application = {name = "hello-world"}, config-client = {enabled = true}}
-spring = {cloud = {config = {enabled = true, uri = "http://localhost:8888/", retry-attempts = 4, retry-delay = "2s"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.application]
+name = "hello-world"
+
+[micronaut.config-client]
+enabled = true
+
+[spring.cloud.config]
+enabled = true
+uri = "http://localhost:8888/"
+retry-attempts = 4
+retry-delay = "2s"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66550,8 +66937,14 @@ aws:
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {application = {name = "hello-world"}, config-client = {enabled = true}}
-aws = {client = {system-manager = {parameterstore = {enabled = true}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.application]
+name = "hello-world"
+
+[micronaut.config-client]
+enabled = true
+
+[aws.client.system-manager.parameterstore]
+enabled = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66848,8 +67241,13 @@ micronaut:
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">aws = {route53 = {registration = {enabled = true, aws-service-id = "srv-978fs98fsdf", namespace = "micronaut.io"}}}
-micronaut = {application = {name = "something"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[aws.route53.registration]
+enabled = true
+aws-service-id = "srv-978fs98fsdf"
+namespace = "micronaut.io"
+
+[micronaut.application]
+name = "something"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66974,7 +67372,10 @@ aws.route53.discovery.client.namespace-id=micronaut.io</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">aws = {route53 = {discovery = {client = {enabled = true, aws-service-id = "srv-978fs98fsdf", namespace-id = "micronaut.io"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[aws.route53.discovery.client]
+enabled = true
+aws-service-id = "srv-978fs98fsdf"
+namespace-id = "micronaut.io"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67144,7 +67545,12 @@ aws.route53.discovery.namespace-id=&lt;enter the namespace id you got after crea
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">aws = {route53 = {registration = {enabled = true, aws-service-id = "&lt;enter the service id you got after creation on aws cli&gt;"}, discovery = {namespace-id = "&lt;enter the namespace id you got after creating the namespace&gt;"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[aws.route53.registration]
+enabled = true
+aws-service-id = "&lt;enter the service id you got after creation on aws cli&gt;"
+
+[aws.route53.discovery]
+namespace-id = "&lt;enter the namespace id you got after creating the namespace&gt;"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67222,7 +67628,9 @@ aws.route53.discovery.client.aws-service-id=&lt;enter the service id you got aft
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">aws = {route53 = {discovery = {client = {enabled = true, aws-service-id = "&lt;enter the service id you got after creation on aws cli&gt;"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[aws.route53.discovery.client]
+enabled = true
+aws-service-id = "&lt;enter the service id you got after creation on aws cli&gt;"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67330,7 +67738,8 @@ micronaut.http.services.foo.urls[1]=http://foo2</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {urls = ["http://foo1", "http://foo2"]}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+urls = ["http://foo1", "http://foo2"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67431,7 +67840,10 @@ micronaut.http.services.foo.health-check-uri=/health</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {health-check = true, health-check-interval = "15s", health-check-uri = "/health"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+health-check = true
+health-check-interval = "15s"
+health-check-uri = "/health"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67533,7 +67945,9 @@ micronaut.http.services.foo.health-check-all-unhealthy=use-all</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {health-check = true, health-check-all-unhealthy = "use-all"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+health-check = true
+health-check-all-unhealthy = "use-all"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67629,7 +68043,15 @@ micronaut.http.services.foo.outlier-detection.max-ejection-percent=50</code></pr
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {urls = ["http://foo1", "http://foo2"], outlier-detection = {enabled = true, consecutive-failures = 5, base-ejection-time = "30s", max-ejection-time = "5m", max-ejection-percent = 50}}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+urls = ["http://foo1", "http://foo2"]
+
+[micronaut.http.services.foo.outlier-detection]
+enabled = true
+consecutive-failures = 5
+base-ejection-time = "30s"
+max-ejection-time = "5m"
+max-ejection-percent = 50</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67775,7 +68197,10 @@ micronaut.http.services.foo.health-check-uri=/health</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {health-check = true, health-check-interval = "10s", health-check-uri = "/health"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+health-check = true
+health-check-interval = "10s"
+health-check-uri = "/health"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67861,7 +68286,9 @@ micronaut.http.services.foo.load-balancer-strategy=p2c</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {urls = ["http://foo1", "http://foo2"], load-balancer-strategy = "p2c"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+urls = ["http://foo1", "http://foo2"]
+load-balancer-strategy = "p2c"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -67983,7 +68410,10 @@ micronaut.http.services.foo.load-balancer-key-header=X-Session-Id</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {urls = ["http://foo1", "http://foo2"], load-balancer-strategy = "sticky", load-balancer-key-header = "X-Session-Id"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+urls = ["http://foo1", "http://foo2"]
+load-balancer-strategy = "sticky"
+load-balancer-key-header = "X-Session-Id"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -68159,7 +68589,9 @@ micronaut.http.services.foo.load-balancer-strategy=primary</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {http = {services = {foo = {urls = ["http://foo1", "http://foo2"], load-balancer-strategy = "primary"}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.foo]
+urls = ["http://foo1", "http://foo2"]
+load-balancer-strategy = "primary"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -69114,7 +69546,8 @@ Everything under the manifest&#8217;s <code>micronaut.dev.</code> keys can be se
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {dev = {sensitive = false}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.dev]
+sensitive = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -71736,7 +72169,8 @@ runtime = [
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">mongodb = {uri = "mongodb://username:password@localhost:27017/databaseName"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[mongodb]
+uri = "mongodb://username:password@localhost:27017/databaseName"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -71877,7 +72311,8 @@ runtime = [
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">neo4j = {uri = "bolt://localhost"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[neo4j]
+uri = "bolt://localhost"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -72039,7 +72474,8 @@ The <code>neo4j.uri</code> setting must be in the format as described in the <a 
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">redis = {uri = "redis://localhost"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[redis]
+uri = "redis://localhost"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -72222,7 +72658,8 @@ public class LoggerExample {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">logger = {levels = {"foo.bar" = "ERROR"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[logger.levels]
+"foo.bar" = "ERROR"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -72278,7 +72715,8 @@ public class LoggerExample {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">logger = {config = "/foo/custom-logback.xml"}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[logger]
+config = "/foo/custom-logback.xml"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -72343,7 +72781,8 @@ The file is first checked on the classpath and then on the file system.</p>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">logger = {levels = {"io.verbose.logger.who.CriedWolf" = false}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[logger.levels]
+"io.verbose.logger.who.CriedWolf" = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -73160,7 +73599,8 @@ class BookLinks {
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">graalpy = {engine = {options = {"engine.CompilerThreads" = 4}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[graalpy.engine.options]
+"engine.CompilerThreads" = 4</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -73232,7 +73672,8 @@ graalpy.context.host-class-lookup[1]=org.reactivestreams</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">graalpy = {context = {host-class-lookup = ["com.example", "org.reactivestreams"]}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[graalpy.context]
+host-class-lookup = ["com.example", "org.reactivestreams"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -73343,7 +73784,13 @@ micronaut.executors.blocking.virtual=false</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {executors = {io = {type = "cached", virtual = false}, blocking = {type = "cached", virtual = false}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.executors.io]
+type = "cached"
+virtual = false
+
+[micronaut.executors.blocking]
+type = "cached"
+virtual = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -73430,7 +73877,10 @@ micronaut.python.pool.warn-wait=2s</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {python = {pool = {enabled = true, size = 8, warn-wait = "2s"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.python.pool]
+enabled = true
+size = 8
+warn-wait = "2s"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -73501,7 +73951,8 @@ micronaut.python.pool.warn-wait=2s</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {python = {pool = {prestart = 2}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.python.pool]
+prestart = 2</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -73577,7 +74028,8 @@ micronaut.python.pool.ignoreDependencies[1]=PasswordResetTokens</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {python = {pool = {ignoreDependencies = ["MailService", "PasswordResetTokens"]}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.python.pool]
+ignoreDependencies = ["MailService", "PasswordResetTokens"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -73663,7 +74115,8 @@ micronaut.python.pool.ignoreDependencies[1]=PasswordResetTokens</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {python = {pool = {enabled = false}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.python.pool]
+enabled = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -76326,7 +76779,8 @@ With static compilation enabled, compiled routes that never enter Python run on 
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {python = {static = {event-loop = false}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.python.static]
+event-loop = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -76868,7 +77322,8 @@ async def task_group(self) -&gt; str:
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {python = {asyncio = {enabled = false}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.python.asyncio]
+enabled = false</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -79760,7 +80215,9 @@ endpoints.&lt;any endpoint id&gt;.sensitive=Boolean</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {&lt;any endpoint id&gt; = {enabled = "Boolean", sensitive = "Boolean"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints."&lt;any endpoint id&gt;"]
+enabled = "Boolean"
+sensitive = "Boolean"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -79950,7 +80407,8 @@ this should be used with care because private and sensitive information will be 
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {all = {port = 8085}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.all]
+port = 8085</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -80037,7 +80495,9 @@ endpoints.beans.sensitive=Boolean</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {beans = {enabled = "Boolean", sensitive = "Boolean"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.beans]
+enabled = "Boolean"
+sensitive = "Boolean"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -80130,7 +80590,9 @@ endpoints.info.sensitive=Boolean</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {info = {enabled = "Boolean", sensitive = "Boolean"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.info]
+enabled = "Boolean"
+sensitive = "Boolean"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -80328,7 +80790,13 @@ endpoints.health.status.http-mapping=Map&lt;String, HttpStatus&gt;</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {health = {enabled = "Boolean", sensitive = "Boolean", details-visible = "String", status = {http-mapping = "Map&lt;String, HttpStatus&gt;"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.health]
+enabled = "Boolean"
+sensitive = "Boolean"
+details-visible = "String"
+
+[endpoints.health.status]
+http-mapping = "Map&lt;String, HttpStatus&gt;"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -80409,7 +80877,8 @@ endpoints.health.status.http-mapping=Map&lt;String, HttpStatus&gt;</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {health = {details-visible = "ANONYMOUS"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.health]
+details-visible = "ANONYMOUS"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -80509,7 +80978,8 @@ endpoints.health.status.http-mapping=Map&lt;String, HttpStatus&gt;</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {health = {status = {http-mapping = {DOWN = 200}}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.health.status.http-mapping]
+DOWN = 200</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -80665,7 +81135,11 @@ micronaut.health.monitor.enabled=true</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">micronaut = {application = {name = "foo"}, health = {monitor = {enabled = true}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.application]
+name = "foo"
+
+[micronaut.health.monitor]
+enabled = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -80829,7 +81303,10 @@ endpoints.health.disk-space.threshold=String | Long</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {health = {disk-space = {enabled = "Boolean", path = "String", threshold = "String | Long"}}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.health.disk-space]
+enabled = "Boolean"
+path = "String"
+threshold = "String | Long"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -81087,7 +81564,9 @@ endpoints.refresh.sensitive=Boolean</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {refresh = {enabled = "Boolean", sensitive = "Boolean"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.refresh]
+enabled = "Boolean"
+sensitive = "Boolean"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -81169,7 +81648,9 @@ endpoints.routes.sensitive=Boolean</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {routes = {enabled = "Boolean", sensitive = "Boolean"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.routes]
+enabled = "Boolean"
+sensitive = "Boolean"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -81336,7 +81817,9 @@ endpoints.loggers.sensitive=Boolean</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {loggers = {enabled = "Boolean", sensitive = "Boolean"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.loggers]
+enabled = "Boolean"
+sensitive = "Boolean"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -81454,7 +81937,9 @@ endpoints.stop.sensitive=Boolean</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {stop = {enabled = "Boolean", sensitive = "Boolean"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.stop]
+enabled = "Boolean"
+sensitive = "Boolean"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -81547,7 +82032,10 @@ endpoints.env.active-keys=List&lt;String&gt;</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {env = {enabled = "Boolean", sensitive = "Boolean", active-keys = "List&lt;String&gt;"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.env]
+enabled = "Boolean"
+sensitive = "Boolean"
+active-keys = "List&lt;String&gt;"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -81638,7 +82126,8 @@ endpoints.env.active-keys[1]=packages</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {env = {active-keys = ["activeEnvironments", "packages"]}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.env]
+active-keys = ["activeEnvironments", "packages"]</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -81796,7 +82285,9 @@ endpoints.threaddump.sensitive=Boolean</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">endpoints = {threaddump = {enabled = "Boolean", sensitive = "Boolean"}}</code></pre>
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[endpoints.threaddump]
+enabled = "Boolean"
+sensitive = "Boolean"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
