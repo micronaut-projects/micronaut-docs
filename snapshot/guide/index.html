@@ -57591,7 +57591,7 @@ class CustomerRepository:
 </div>
 </div>
 <div class="paragraph">
-<p>The entries of such a collection and the nested objects are the Java objects, not Python instances created by the dataclass. Through the view of the generated wrappers described in the <a href="#runtimeTypes">runtime types section</a>, reading and assigning their attributes and calling their methods work as on any Python object (an assignment reaches the Java field, which is the point of the write-through), <code>isinstance(entry, Customer)</code> is <code>True</code> and <code>entry == Customer(&#8230;&#8203;)</code> compares the dataclass fields; dataclass helpers such as <code>dataclasses.asdict</code> or <code>dataclasses.replace</code>, which look at <code>type(entry)</code>, do not apply to them.</p>
+<p>The entries of such a collection and the nested objects are Java objects. An entry Python reaches by iterating the collection (<code>for customer in customers.values()</code>) or indexing a Java list is handed over as its Python object, as described in the <a href="#runtimeTypes">runtime types section</a>: an assignment to one of its attributes still reaches the Java field, which is the point of the write-through, and dataclass helpers such as <code>dataclasses.asdict</code> apply to it. An entry read from a Java map by key (<code>customers[id]</code>) and a nested object are the generated wrappers: reading and assigning their attributes and calling their methods work as on any Python object, <code>isinstance(entry, Customer)</code> is <code>True</code> and <code>entry == Customer(&#8230;&#8203;)</code> compares the dataclass fields, but dataclass helpers such as <code>dataclasses.asdict</code> or <code>dataclasses.replace</code>, which look at <code>type(entry)</code>, do not apply to them.</p>
 </div>
 <div class="paragraph">
 <p>An object created in Python keeps the Python objects it holds: the generated Java class of such an object is a view of it whose collection fields are converted copies, and Python changes made to the Python object after the view was created are not reflected in the view. Changes to an object that is part of a Java-owned graph are made through the object Java hands back, as in the example above.</p>
@@ -57639,7 +57639,7 @@ def lookups(context: ApplicationContext, client, ws_client: WebSocketClient):
 <div class="sect2">
 <h3 id="_generated_wrappers_returned_by_java_calls">Generated Wrappers Returned by Java Calls</h3>
 <div class="paragraph">
-<p>A Java API that returns an instance of a compiled Python class returns the generated Java wrapper of the Python object: an <code>HttpClient.retrieve(request, Book)</code> call, <code>ObjectMapper.readValue(json, Book)</code> or <code>ApplicationContext.getBean(BookService)</code>. In Python such a wrapper behaves as the Python object it wraps:</p>
+<p>A Java API that returns an instance of a compiled Python class returns the generated Java wrapper of the Python object: an <code>HttpClient.retrieve(request, Book)</code> call, <code>ObjectMapper.readValue(json, Book)</code> or <code>ApplicationContext.getBean(BookService)</code>. Python is often handed the Python object instead (see <a href="#runtimeTypes">Python objects handed over</a> below); where it gets the wrapper, the wrapper behaves as the Python object it wraps:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -57659,6 +57659,31 @@ def lookups(context: ApplicationContext, client, ws_client: WebSocketClient):
 </div>
 <div class="paragraph">
 <p><code>book.asPolyglotValue()</code> returns the wrapped Python object itself.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_python_objects_handed_over">Python Objects Handed Over</h3>
+<div class="paragraph">
+<p>In the most common cases Python is given the Python object itself rather than the wrapper, so that <code>type(book) is Book</code>, attribute reads are plain Python attribute reads, and <code>dataclasses.asdict</code> and <code>dataclasses.replace</code> apply:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>an element of a Java collection that Python iterates (<code>for book in repository.findAll()</code>), and an element of a Java list it indexes or slices (<code>books[0]</code>, <code>books[1:3]</code>);</p>
+</li>
+<li>
+<p>the content of a Java <code>Optional</code> that Python reads with <code>get()</code>, <code>orElse(&#8230;&#8203;)</code>, <code>orElseGet(&#8230;&#8203;)</code>, <code>orElseThrow()</code>, <code>ifPresent(&#8230;&#8203;)</code> or <code>ifPresentOrElse(&#8230;&#8203;)</code>;</p>
+</li>
+<li>
+<p>the result of a method of an introduction bean that Python calls, such as a Micronaut Data repository (<code>repository.save(book)</code>, <code>repository.findByTitle(title)</code>) or a declarative HTTP client.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>An attribute Python assigns on such an object reaches the Java wrapper it was handed over from, so <code>repository.update(book)</code> or <code>repository.updateAll(books)</code> after editing the objects saves the edits, and the JavaBean accessors of the wrapper (<code>book.getTitle()</code>, <code>book.setTitle(&#8230;&#8203;)</code>) are also available on the object. The object is not otherwise changed: its <code><em>dict</em></code> holds its own attributes only, so it compares, serializes (<code>vars(book)</code>, <code>pickle</code>) and copies as before, and a copy of it (<code>copy.copy</code>, <code>copy.deepcopy</code>, <code>dataclasses.replace</code>) is independent of the wrapper. Once Java no longer refers to the wrapper, the writes reach no wrapper, and Java wraps the object anew when it is passed back. In a pooled context (see <a href="#pythonThreading">Python threading</a>) the object is a copy made in that context. The context reads the same copy again until a property of the wrapper changes or Python assigns a property on the copy: a value Java sets on the wrapper, like any value after an assignment in Python (even <code>book.pages = book.pages</code>), is read from a new copy the next time the wrapper is handed over. An object with a collection or a nested object among its properties, which Java can change without replacing them, is copied each time it is handed over.</p>
+</div>
+<div class="paragraph">
+<p>The wrapper is still returned in the other cases: by a Java method of a bean that is not an introduction bean (including other AOP beans, such as a <code>@Transactional</code> service), as the value of an awaited Java future or publisher, as an entry of a Java map, as a nested attribute of another object, and for an AOP proxy, an enum constant, or an object without an instance <code><em>dict</em></code> or weak-reference support (a dataclass with <code>slots=True</code>, or a class whose <code><em>slots</em></code> lists <code><em>dict</em></code> but not <code><em>weakref</em></code>).</p>
 </div>
 </div>
 <div class="sect2">
