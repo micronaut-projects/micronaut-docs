@@ -30373,8 +30373,8 @@ public HttpResponse&lt;?&gt; loadCart(ShoppingCart shoppingCart) { //<b class="c
 <pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">@Get("/typed")
 def loadCart(self, shoppingCart: ShoppingCart) -&gt; HttpResponse:  # <b class="conum">(1)</b>
     responseMap = {}
-    responseMap["sessionId"] = shoppingCart.getSessionId()
-    responseMap["total"] = shoppingCart.getTotal()
+    responseMap["sessionId"] = shoppingCart.sessionId
+    responseMap["total"] = shoppingCart.total
 
     return HttpResponse.ok(responseMap)</code></pre>
 </div>
@@ -74093,6 +74093,12 @@ ignoreDependencies = ["MailService", "PasswordResetTokens"]</code></pre>
 <p>Such a coroutine, like one started from a thread with no event loop at all, is driven to completion on the calling thread by a private loop that needs no sockets: its timers, <code>call_soon_threadsafe</code> and executors work, while networking must go through a Netty event loop. A warning names each event loop that is refused a context.</p>
 </div>
 <div class="paragraph">
+<p>A Python object passed to a pooled method, such as a dataclass or <code>@Serdeable</code> request body, belongs to the context that created it. When the method runs in that context it receives the object itself. An attribute it assigns (<code>order.count += 1</code>) reaches the Java getters as it is assigned; one written in a way that bypasses <code><em>setattr</em></code>, such as <code>object.<em>setattr</em></code>, is written back when the call returns or, for an <code>async def</code> method, when its coroutine completes.</p>
+</div>
+<div class="paragraph">
+<p>When the method runs in another pooled context it receives a copy made in that context. For an introspected dataclass (<code>@Serdeable</code> or <code>@Introspected</code>), an attribute assigned on the copy with ordinary assignment reaches the Java object as it is assigned, so the caller&#8217;s Java getters see it by the time the method returns, or, for an <code>async def</code>, by the time its coroutine reaches the assignment. Python code of the context that created the object may hold a reference to its original Python object, which is not guaranteed to show the new value at once: read it through the Java object, or the object the method returns. Only such assignments are passed on: a write to the copy that bypasses <code><em>setattr</em></code>, and every change to an object that is not introspected, stays in that context, and a change made in place to a value the copy holds (appending to one of its lists) is not guaranteed to reach the caller. Return the changed object, or a new one, rather than relying on mutating an argument that may be a copy.</p>
+</div>
+<div class="paragraph">
 <p>During graceful shutdown the pool keeps serving requests that are still in flight and reports completion once every context is idle. The contexts are closed when the application context is destroyed, after any Python execution still running in them has finished.</p>
 </div>
 <div class="paragraph">
@@ -75037,6 +75043,71 @@ def lookups(context: ApplicationContext, client, ws_client: WebSocketClient):
 </div>
 <div class="paragraph">
 <p><code>book.asPolyglotValue()</code> returns the wrapped Python object itself.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_dataclass_request_bodies_and_missing_fields">Dataclass Request Bodies and Missing Fields</h3>
+<div class="paragraph">
+<p>A deserializer, such as the one that reads a request body, creates a dataclass through the constructor its fields define, so the dataclass decides which properties a document must contain:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">import enum
+from dataclasses import dataclass, field
+from typing import Annotated, Optional
+
+from micronaut.http.annotation import Body, Controller, Post
+from micronaut.serde.annotation import Serdeable
+
+
+class Priority(enum.Enum):
+    LOW = "LOW"
+    NORMAL = "NORMAL"
+
+
+@Serdeable
+@dataclass
+class Order:
+    product: str                                        # required
+    note: str | None                                    # may be omitted: None
+    quantity: int = 1                                   # omitted or null: 1
+    priority: Priority = Priority.NORMAL                # omitted or null: Priority.NORMAL
+    gift_message: Optional[str] = "none"                # omitted or null: "none"
+    tags: list[str] = field(default_factory=list)       # omitted or null: a new empty list
+    summary: str = field(init=False, default="")        # ignored in the document
+
+    def __post_init__(self):
+        self.summary = f"{self.quantity} x {self.product}"
+
+
+@Controller("/orders")
+class OrderController:
+    @Post
+    def place(self, order: Annotated[Order, Body]) -&gt; str:
+        return order.summary</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A field without a default that is not nullable (<code>product</code>) is required: a body that leaves it out is rejected with <code>400 Bad Request</code> before the method runs. A <code>field(&#8230;&#8203;)</code> without <code>default=</code> or <code>default_factory=</code> is required too.</p>
+</li>
+<li>
+<p>A field without a default typed <code>X | None</code>, <code>Optional[X]</code> or <code>Union[X, None]</code> (<code>note</code>) may be left out; it is then <code>None</code>.</p>
+</li>
+<li>
+<p>A field with a default (<code>quantity</code>, <code>priority</code>, <code>gift_message</code>, <code>tags</code>) gets that default when the body leaves it out, whatever the default is: a literal, an enum member, a call or a <code>default_factory</code>. The dataclass is created through its <code><em>init</em></code>, so <code><em>post_init</em></code> runs and a factory creates a new value for each object.</p>
+</li>
+<li>
+<p>An explicit JSON <code>null</code> for a field with a default selects the default too, even where the default is not <code>None</code>: <code>{"product": "pen", "priority": null}</code> gets <code>Priority.NORMAL</code>. The deserializer passes the same <code>null</code> for an omitted property and for an explicit one, so the two cannot be told apart. Give a field the default <code>None</code> (<code>note: str | None = None</code>) where <code>null</code> has to mean <code>None</code>.</p>
+</li>
+<li>
+<p>A field declared <code>field(init=False)</code> (<code>summary</code>) is not a constructor argument and is read-only for deserialization: a value the document supplies for it is ignored, and Python initializes it from its default or in <code><em>post_init</em></code>. It is still written when the object is serialized, and code can still assign it. This holds for a dataclass with a handwritten <code><em>init</em></code> that does not take the field, and for a field renamed with <code>JsonProperty("&#8230;&#8203;")</code>; a field that declares its own <code>JsonProperty(access=&#8230;&#8203;)</code> keeps it.</p>
+</li>
+<li>
+<p>A dataclass that defines <code><em>post_init</em></code> is always created through its <code><em>init</em></code>, so the hook runs for every deserialized object, even when all of its defaults are literals.</p>
+</li>
+</ul>
 </div>
 </div>
 <div class="sect2">
