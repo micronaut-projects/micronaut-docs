@@ -569,6 +569,8 @@
         
         <div class="toc-item" style="margin-left:30px" id="toc-item-corsMultipleHeaderValues"><a href="#corsMultipleHeaderValues"><strong>6.39.10.10</strong><span>Multiple Header Values</span></a></div>
         
+        <div class="toc-item" style="margin-left:30px" id="toc-item-corsOriginCheck"><a href="#corsOriginCheck"><strong>6.39.10.11</strong><span>Requests from Other Origins</span></a></div>
+        
         <div class="toc-item" style="margin-left:20px" id="toc-item-https"><a href="#https"><strong>6.39.11</strong><span>Securing the Server with HTTPS</span></a></div>
         
         <div class="toc-item" style="margin-left:20px" id="toc-item-dualProtocol"><a href="#dualProtocol"><strong>6.39.12</strong><span>Enabling HTTP and HTTPS</span></a></div>
@@ -1118,6 +1120,12 @@
 <h3 id="_active_health_checks_for_discovered_services_in_micronaut_framework_5_3">Active Health Checks for Discovered Services in Micronaut Framework 5.3</h3>
 <div class="paragraph">
 <p>The <code>health-check</code> setting of <code>micronaut.http.services.&lt;id&gt;</code> now belongs to the load balancer of the service, so it also probes the instances a <a href="#serviceDiscovery">discovery client</a> finds: enable it for a service id without <code>urls</code>. The probes follow the instance list as it changes. A probed-unhealthy instance is left out of the selection like an instance ejected by outlier detection, and shows in <code>LoadBalancer.getOutlierEjectionStates()</code>. When every instance is unhealthy, all of them are used, or none with <code>health-check-all-unhealthy: none</code>. The existing <code>health-check</code>, <code>health-check-uri</code> and <code>health-check-interval</code> settings keep working unchanged. See <a href="#clientSideLoadBalancing">Client Side Load Balancing</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_requests_from_other_origins_in_micronaut_framework_5_3">Requests from Other Origins in Micronaut Framework 5.3</h3>
+<div class="paragraph">
+<p>The CORS filter answers a request from a page of another origin with <code>403 Forbidden</code>, before it reaches a route, when the request is to a management endpoint or another route marked with <a href="../api/io/micronaut/http/annotation/SameOrigin.html">@SameOrigin</a>, or to a server bound to a loopback address, as in development mode. A CORS configuration that names the origin still allows it. Set <code>micronaut.server.cors.origin-check</code> to <code>all</code> to check every request, or to <code>none</code> to turn the check off. See <a href="#corsOriginCheck">Requests from Other Origins</a> and <a href="#breaks">Breaking Changes</a>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -54454,7 +54462,7 @@ enabled = true</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>By only enabling CORS processing, a "wide open" strategy is adopted that allows requests from any origin.</p>
+<p>By only enabling CORS processing, a "wide open" strategy is adopted that allows requests from any origin. Such a configuration does not let other origins reach the routes the origin check protects, such as the management endpoints and, by default, every route of a server bound to a loopback address, as in development mode; see <a href="#corsOriginCheck">Requests from Other Origins</a>.</p>
 </div>
 <div class="paragraph">
 <p>To change the settings for all origins or a specific origin, change the configuration to provide one or more "configurations". By providing any configuration, the default "wide open" configuration is not configured.</p>
@@ -55355,6 +55363,196 @@ single-header = true</code></pre>
 </div>
 </div>
 </div>
+</div>
+
+<h2 id="corsOriginCheck"><a class="anchor" href="#corsOriginCheck"></a>6.39.10.11 Requests from Other Origins</h2>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpServer/serverConfiguration/cors/corsOriginCheck.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="paragraph">
+<p>CORS decides whether a page of another origin may read a response. It does not stop the request: a browser sends a "simple" cross-origin request, such as a form that posts to the application, without a preflight, and the route runs before the browser hides the response from the page. A page of another site can use this to act on behalf of its visitor, for example with the visitor&#8217;s cookies, or against an application on the visitor&#8217;s machine that the site cannot reach itself.</p>
+</div>
+<div class="paragraph">
+<p>The CORS filter therefore answers some requests from other origins with <code>403 Forbidden</code> before they reach a route. A checked request that carries an <code>Origin</code> header is rejected unless:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the origin names the host and port of the request, or</p>
+</li>
+<li>
+<p>a CORS configuration that applies to the request allows the origin by name or pattern: one of <code>micronaut.server.cors.configurations</code> while CORS is enabled, or the <a href="../api/io/micronaut/http/server/cors/CrossOrigin.html">@CrossOrigin</a> annotation of the route. A configuration that allows any origin, such as the default configuration that <code>micronaut.server.cors.enabled: true</code> creates without any <code>configurations</code>, does not count.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Browsers send <code>Origin</code> with cross-origin requests and with same-origin requests other than <code>GET</code> and <code>HEAD</code>, so the application&#8217;s own pages keep working. Clients that are not browsers, such as <code>curl</code> or a monitoring agent, usually do not send it and are not affected. The opaque origin <code>null</code>, which sandboxed frames send, is rejected, unless the browser marks the request with <code>Sec-Fetch-Site: same-origin</code>, as it does for the own requests of a page with <code>Referrer-Policy: no-referrer</code>.</p>
+</div>
+<div class="paragraph">
+<p>Browsers send no <code>Origin</code> with cross-site <code>GET</code> and <code>HEAD</code> navigations and with the resources a page embeds, such as images, so these requests are not checked. A <code>GET</code> or <code>HEAD</code> route must not change state.</p>
+</div>
+<div class="paragraph">
+<p>The CORS preflight of a checked request is checked as well: a configuration that allows any origin does not grant it to another origin. Otherwise a page could have the browser send a header that <a href="#hostResolution">Host Resolution</a> reads the host from, such as <code>X-Forwarded-Host</code>, naming its own origin. Same-origin requests are never preflighted.</p>
+</div>
+<div class="paragraph">
+<p>Which requests are checked is set with <code>micronaut.server.cors.origin-check</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Value</th>
+<th class="tableblock halign-left valign-top">Checked requests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>none</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None. The drive-by localhost protection still rejects requests to <code>localhost</code> from origins that are not local, unless <code>localhost-pass-through</code> is set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>annotated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The requests to routes marked with <a href="../api/io/micronaut/http/annotation/SameOrigin.html">@SameOrigin</a>, such as the <a href="#providedEndpoints">management endpoints</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code> (default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The requests of <code>annotated</code>, and every request to a server bound to a loopback address, such as <code>127.0.0.1</code> or <code>localhost</code>, unless <code>micronaut.server.cors.localhost-pass-through</code> is set. <a href="#devMode">Development mode</a> binds the server to <code>localhost</code> by default. A page served from another port of the same machine, such as a development server on <code><a href="http://localhost:3000" class="bare">http://localhost:3000</a></code>, is another origin. A server bound to every interface, such as <code>0.0.0.0</code>, which is the default outside development mode, is not checked at this level.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>all</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every request.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The first request the check rejects is logged at <code>WARN</code> level with its origin and the host it was compared with; further rejections are logged at <code>DEBUG</code> level by <code>io.micronaut.http.server.cors.CorsFilter</code>.</p>
+</div>
+<div class="paragraph">
+<p>For example, to check every request and accept a front end on another origin:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.server.cors.origin-check=all
+micronaut.server.cors.enabled=true
+micronaut.server.cors.configurations.web.allowed-origins[0]=https://app.example.com</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  server:
+    cors:
+      origin-check: all
+      enabled: true
+      configurations:
+        web:
+          allowed-origins:
+            - https://app.example.com</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+origin-check = "all"
+enabled = true
+
+[micronaut.server.cors.configurations.web]
+allowed-origins = ["https://app.example.com"]</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  server {
+    cors {
+      originCheck = "all"
+      enabled = true
+      configurations {
+        web {
+          allowedOrigins = ["https://app.example.com"]
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    server {
+      cors {
+        origin-check = "all"
+        enabled = true
+        configurations {
+          web {
+            allowed-origins = ["https://app.example.com"]
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "server": {
+      "cors": {
+        "origin-check": "all",
+        "enabled": true,
+        "configurations": {
+          "web": {
+            "allowed-origins": ["https://app.example.com"]
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Cross-origin requests that are part of a protocol, such as an identity provider that posts a login response to the application with <code>response_mode=form_post</code>, need a CORS configuration or <a href="../api/io/micronaut/http/server/cors/CrossOrigin.html">@CrossOrigin</a> that allows that origin by name when they are checked.</p>
+</div>
+<div class="paragraph">
+<p>The host of the request is read from the <code>Host</code> header, or from the headers that <a href="#hostResolution">Host Resolution</a> configures behind a reverse proxy. Configure host resolution if the proxy rewrites the <code>Host</code> header, or drops its port, or the application&#8217;s own pages are rejected. The scheme of the origin is not compared, so a proxy that terminates TLS does not need a protocol header for the check.</p>
+</div>
+<div class="paragraph">
+<p>Whether the server is bound to a loopback address is decided per listener, from the address the listener is bound to, not from the <code>Host</code> header of the request, which a page of another site can choose with DNS rebinding. The Netty server reports it; with a server that does not, the <code>localhost</code> level checks the annotated routes only.</p>
+</div>
+<div class="paragraph">
+<p>The origin is compared with the host the request was sent to, as <a href="#hostResolution">host resolution</a> resolves it. When host resolution cannot tell that host, because <code>micronaut.server.host-resolution.allowed-hosts</code> rejects it or the request lacks the configured <code>host-header</code>, the request is refused unless a CORS configuration allows its origin by name. Host resolution itself falls back to <code><a href="http://localhost" class="bare">http://localhost</a></code> or to the server&#8217;s own host then, which a page on that host would otherwise match.</p>
+</div>
+<div class="paragraph">
+<p>WebSocket handshakes are checked like other requests: at the default <code>localhost</code> level, only on a server bound to a loopback address and on <code>@SameOrigin</code> routes. A browser lets any page open a WebSocket to another origin, and CORS does not stop it from reading the messages, so mark a <code>@ServerWebSocket</code> that relies on cookies with <code>@SameOrigin</code>, or set <code>origin-check</code> to <code>all</code>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The check does not protect against DNS rebinding, where a page of another site sends requests with a <code>Host</code> header and an <code>Origin</code> of a name that resolves to the server&#8217;s address.
+</td>
+</tr>
+</table>
 </div>
 
 <h2 id="https"><a class="anchor" href="#https"></a>6.39.11 Securing the Server with HTTPS</h2>
@@ -80798,6 +80996,101 @@ port = 8085</code></pre>
 </div>
 </div>
 <div class="sect2">
+<h3 id="_cross_origin_requests">Cross-Origin Requests</h3>
+<div class="paragraph">
+<p>The endpoints are marked with <a href="../api/io/micronaut/http/annotation/SameOrigin.html">@SameOrigin</a>: a request to an endpoint from a page of another origin is answered with <code>403 Forbidden</code>, so that another site cannot make the browser of its visitor post to <code>/refresh</code> or <code>/loggers</code>. Clients that are not browsers, such as <code>curl</code> or a monitoring agent, do not send an <code>Origin</code> header and are not affected. The check applies whether or not Micronaut Security handles the sensitivity of the endpoints.</p>
+</div>
+<div class="paragraph">
+<p>To call the endpoints from a page of another origin, such as a dashboard, allow that origin by name in a CORS configuration; the browser needs one anyway to read the responses:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.server.cors.enabled=true
+micronaut.server.cors.configurations.dashboard.allowed-origins[0]=https://dashboard.example.com</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  server:
+    cors:
+      enabled: true
+      configurations:
+        dashboard:
+          allowed-origins:
+            - https://dashboard.example.com</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.server.cors]
+enabled = true
+
+[micronaut.server.cors.configurations.dashboard]
+allowed-origins = ["https://dashboard.example.com"]</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  server {
+    cors {
+      enabled = true
+      configurations {
+        dashboard {
+          allowedOrigins = ["https://dashboard.example.com"]
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    server {
+      cors {
+        enabled = true
+        configurations {
+          dashboard {
+            allowed-origins = ["https://dashboard.example.com"]
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "server": {
+      "cors": {
+        "enabled": true,
+        "configurations": {
+          "dashboard": {
+            "allowed-origins": ["https://dashboard.example.com"]
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>See <a href="#corsOriginCheck">Requests from Other Origins</a> for how the origin is compared and how to turn the check off.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_jmx">JMX</h3>
 <div class="paragraph">
 <p>The Micronaut framework provides functionality to register endpoints with JMX. See the section on <a href="#jmx">JMX</a> to get started.</p>
@@ -85835,6 +86128,53 @@ repositories {
 
 <div class="paragraph">
 <p>This section documents breaking changes between Micronaut versions</p>
+</div>
+<div class="sect2">
+<h3 id="_requests_from_other_origins_are_rejected_on_endpoints_and_on_loopback_servers_5_3">Requests from other origins are rejected on endpoints and on loopback servers (5.3)</h3>
+<div class="paragraph">
+<p>The CORS filter now answers a request that carries an <code>Origin</code> header with <code>403 Forbidden</code> when the origin is neither the host and port of the request nor allowed by name by a CORS configuration, if the request is:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>to a management endpoint, or another route marked with <a href="../api/io/micronaut/http/annotation/SameOrigin.html">@SameOrigin</a>, whatever its host, or</p>
+</li>
+<li>
+<p>to a server bound to a loopback address, such as <code>127.0.0.1</code> or <code>localhost</code>, as <a href="#devMode">development mode</a> binds it, unless <code>micronaut.server.cors.localhost-pass-through</code> is set.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The CORS preflight of such a request, which a configuration of any origin used to grant, is answered with <code>403 Forbidden</code> as well, unless a configuration names the origin.</p>
+</div>
+<div class="paragraph">
+<p>In particular:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A page served from another port of the same machine, such as a front-end development server on <code><a href="http://localhost:3000" class="bare">http://localhost:3000</a></code>, can no longer post to an application bound to <code>localhost</code>, as in development mode, without a CORS configuration that lists <code><a href="http://localhost:3000" class="bare">http://localhost:3000</a></code>. Previously, any local origin was accepted on <code>localhost</code>.</p>
+</li>
+<li>
+<p>A CORS configuration that allows any origin, such as <code>micronaut.server.cors.enabled: true</code> without <code>configurations</code>, no longer lets other origins reach the endpoints or a server bound to a loopback address. List the origins by name or pattern.</p>
+</li>
+<li>
+<p>A dashboard on another origin that calls the management endpoints needs a CORS configuration that lists it.</p>
+</li>
+<li>
+<p>An endpoint is checked when its class is compiled against Micronaut 5.3, whose <code>@Endpoint</code> carries <a href="../api/io/micronaut/http/annotation/SameOrigin.html">@SameOrigin</a>. The endpoints of a module compiled against an earlier version are checked once the module is released for Micronaut 5.3.</p>
+</li>
+<li>
+<p>An application bound to a loopback address behind a reverse proxy on the same machine that rewrites the <code>Host</code> header, such as nginx with its default <code>proxy_set_header Host $proxy_host</code>, rejects the requests of its own pages that carry an <code>Origin</code>, such as form posts, until <a href="#hostResolution">Host Resolution</a> is configured to read the public host from the proxy&#8217;s headers.</p>
+</li>
+<li>
+<p>The checks run after the drive-by localhost protection, so a subclass of <a href="../api/io/micronaut/http/server/cors/CorsFilter.html">CorsFilter</a> that overrides <code>shouldDenyToPreventDriveByLocalhostAttack</code> to accept an origin no longer accepts it on a checked request. Name the origin in a CORS configuration instead.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Set <code>micronaut.server.cors.origin-check</code> to <code>none</code> to restore the previous behaviour. See <a href="#corsOriginCheck">Requests from Other Origins</a>.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_host_resolution_ignores_forwarded_headers_by_default_5_3">Host resolution ignores forwarded headers by default (5.3)</h3>
