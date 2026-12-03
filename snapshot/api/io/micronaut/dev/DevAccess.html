@@ -75,8 +75,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#tokenEnabled()" tabindex="0">tokenEnabled()</a></li>
 <li><a href="#accepts(java.lang.String)" tabindex="0">accepts(String)</a></li>
 <li><a href="#allowsHost(java.lang.String)" tabindex="0">allowsHost(String)</a></li>
-<li><a href="#isLoopback(java.lang.String)" tabindex="0">isLoopback(String)</a></li>
-<li><a href="#hostName(java.lang.String)" tabindex="0">hostName(String)</a></li>
 </ol>
 </li>
 </ol>
@@ -99,9 +97,9 @@ loadScripts(document, 'script');</script>
 compiler's diagnostics. Two checks, both in the development runtime only:
 
 <ul>
-    <li>the <code>Host</code> of a request must be <code>localhost</code>, a subdomain of it, a loopback address or a name
-    of <a href="manifest/DevManifest.html#ALLOWED_HOSTS">"micronaut.dev.allowed-hosts"</a>, so that a page of another site whose name is made to resolve to this
-    machine cannot read them;</li>
+    <li>the <code>Host</code> of a request must be <code>localhost</code>, a subdomain of it, a loopback address, a name
+    of "micronaut.server.allowed-hosts-on-loopback" or the host of "micronaut.server.host", so that a page of another site whose
+    name is made to resolve to this machine cannot read them;</li>
     <li>the request must carry the access token generated once per launch, which the launcher logs as a link at
     startup: in a cookie the link sets, or in the <a href="#TOKEN_HEADER">"X-Micronaut-Dev-Token"</a> header for a client that is not a browser.
     <a href="manifest/DevManifest.html#ACCESS_TOKEN_ENABLED">"micronaut.dev.access-token.enabled"</a> turns this check off.</li>
@@ -159,7 +157,7 @@ compiler's diagnostics. Two checks, both in the development runtime only:
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab1" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab1', 3)" class="table-tab">Static Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
@@ -179,17 +177,6 @@ names allowed.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cookieName()" class="member-name-link">cookieName</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#hostName(java.lang.String)" class="member-name-link">hostName</a><wbr>(@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;host)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The host name of a <code>Host</code> value, without its port: lower case, without a trailing dot, an IPv6 address in
-brackets.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isLoopback(java.lang.String)" class="member-name-link">isLoopback</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Whether a host name is one of this machine's loopback names, which every browser resolves to this machine.</div>
-</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#token()" class="member-name-link">token</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -340,37 +327,6 @@ names allowed. A port, if any, is left out of the comparison.</div>
 <dd><code>host</code> - The <code>Host</code> of a request, or the host of an <code>Origin</code></dd>
 <dt>Returns:</dt>
 <dd>True when it is answered</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="isLoopback(java.lang.String)">
-<h3>isLoopback</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isLoopback</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</span></div>
-<div class="block">Whether a host name is one of this machine's loopback names, which every browser resolves to this machine.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>name</code> - A host name, lower case, IPv6 addresses in brackets</dd>
-<dt>Returns:</dt>
-<dd>True for <code>localhost</code>, its subdomains, <code>127.0.0.1</code> and <code>[::1]</code></dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="hostName(java.lang.String)">
-<h3>hostName</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">hostName</span><wbr><span class="parameters">(@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;host)</span></div>
-<div class="block">The host name of a <code>Host</code> value, without its port: lower case, without a trailing dot, an IPv6 address in
-brackets.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>host</code> - The value</dd>
-<dt>Returns:</dt>
-<dd>The name, or null when the value is not a host</dd>
 </dl>
 </div>
 </section>

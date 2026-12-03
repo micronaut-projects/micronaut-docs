@@ -5478,6 +5478,16 @@
 </thead>
 <tbody>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.allowed-hosts-on-loopback</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the hosts a listener bound to a loopback address answers besides {@code localhost}, its subdomains and
+ the loopback addresses, see {@link #setLoopbackHostCheck(boolean)}: host names or addresses, without a port,
+ compared without case, for example a name in {@code /etc/hosts} that points to this machine. Unlike
+ {@code micronaut.server.host-resolution.allowed-hosts}, these are names, not patterns. In development mode the
+ development pages answer these hosts too.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.client-address-header</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Which header stores the original client</p></td>
@@ -5566,6 +5576,25 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sets whether exceptions handled by either an error route or exception handler
  should still be logged. Default value (false).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.loopback-host-check</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets whether a listener bound to a loopback address, as development mode binds the server, answers only
+ requests whose {@code Host} (the {@code :authority} of HTTP/2 and HTTP/3) names {@code localhost}, a subdomain
+ of it, a loopback address, the configured {@link #getHost() host}, or a host of
+ {@link #getAllowedHostsOnLoopback()}. Other requests, including WebSocket handshakes, are answered with
+ {@code 421 Misdirected Request} before any filter or route runs. This stops a page of another site whose name
+ the attacker makes resolve to {@code 127.0.0.1} (DNS rebinding) from reaching the server through the
+ visitor&#8217;s browser. A listener bound to the wildcard address or to another address is not checked. Default
+ value true.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.loopback-host-names</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.Set</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The names</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
@@ -6033,6 +6062,12 @@
 </thead>
 <tbody>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.allowed-hosts-on-loopback</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.List</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.client-address-header</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -6114,6 +6149,18 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.log-handled-exceptions</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
 <td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.loopback-host-check</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.server.loopback-host-names</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.Set</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">{@inheritDoc} The hosts the {@link #getListeners() listeners} bind to are answered too.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
