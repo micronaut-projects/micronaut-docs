@@ -549,8 +549,9 @@ to Python constructor defaults.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resetContext()" class="member-name-link">resetContext</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Uninstall every installed application runtime, so no application is running as far as
-generated code is concerned; with context reuse enabled it only reloads the Python modules
-of the primary context.</div>
+generated code is concerned; with context reuse enabled it only reloads the application
+modules of the primary context, so that the next run of the application in that context
+executes their current source.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setInstanceProperty(org.graalvm.polyglot.Value,java.lang.String,java.lang.Object)" class="member-name-link">setInstanceProperty</a><wbr>(org.graalvm.polyglot.Value&nbsp;instance,
@@ -733,10 +734,18 @@ view returned by <code>Value.getContext()</code> both match the primary context.
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">resetContext</span>()</div>
 <div class="block">Uninstall every installed application runtime, so no application is running as far as
-generated code is concerned; with context reuse enabled it only reloads the Python modules
-of the primary context. An application shutting down uninstalls its own runtime through
+generated code is concerned; with context reuse enabled it only reloads the application
+modules of the primary context, so that the next run of the application in that context
+executes their current source. An application shutting down uninstalls its own runtime through
 <a href="GraalPyContextFactory.html" title="class in io.micronaut.context.python"><code>GraalPyContextFactory</code></a>; this method serves tests and tooling that reset the JVM-wide
-state between applications.</div>
+state between applications.
+<p>
+The application modules are those whose source lies under the <code>src</code> directory of the
+virtual file system or under another <code>sys.path</code> directory outside the Python installation.
+Built-in modules, the standard library, installed packages and the Micronaut runtime modules keep
+their state. The classes and values of the application the context state caches are dropped, so
+generated code resolves the reloaded ones. A module that fails to reload is logged and removed from
+<code>sys.modules</code>, so the next import of it raises its error.</div>
 </div>
 </section>
 </li>
