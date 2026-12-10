@@ -218,7 +218,10 @@ converted as by <a href="PythonConversion.html#convertValue(org.graalvm.polyglot
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a>&lt;T&gt;</span>&nbsp;<span class="element-name">convertPublisher</span><wbr><span class="parameters">(<a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a>&lt;?&gt;&nbsp;publisher,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;itemType)</span></div>
-<div class="block">Convert each item emitted by a Python-returned publisher to the declared Java item type.</div>
+<div class="block">Convert each item emitted by a Python-returned publisher to the declared Java item type. The
+items of a publisher that already holds them (<code>Flux.just</code>, <code>Mono.just</code>,
+<code>Flux.fromArray</code>, <code>Publishers.just</code>) are converted now, while the call holds the
+Python context; those of any other publisher are converted as they are emitted.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
 <dd><span id="convertPublisher(org.reactivestreams.Publisher,java.lang.Class)-type-param-T"><code>T</code> - The item type</span></dd>
@@ -409,6 +412,8 @@ it completes.</div>
 <dd><code>bodyType</code> - The declared response body type</dd>
 <dt>Returns:</dt>
 <dd>The converted response</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - When the body does not convert to the declared body type</dd>
 </dl>
 </div>
 </section>

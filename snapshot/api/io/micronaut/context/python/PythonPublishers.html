@@ -58,6 +58,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#map(org.reactivestreams.Publisher,java.util.function.Function)" tabindex="0">map(Publisher, Function)</a></li>
+<li><a href="#mapKnownItems(org.reactivestreams.Publisher,java.util.function.Function)" tabindex="0">mapKnownItems(Publisher, Function)</a></li>
 <li><a href="#doOnTerminate(org.reactivestreams.Publisher,java.lang.Runnable)" tabindex="0">doOnTerminate(Publisher, Runnable)</a></li>
 <li><a href="#deferred(java.util.function.Function)" tabindex="0">deferred(Function)</a></li>
 <li><a href="#subscribe(org.reactivestreams.Publisher,org.reactivestreams.Subscriber,io.micronaut.context.python.PythonReactiveContext)" tabindex="0">subscribe(Publisher, Subscriber, PythonReactiveContext)</a></li>
@@ -125,11 +126,20 @@ it updated.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Map the items of a publisher Python code returned.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#subscribe(org.reactivestreams.Publisher,org.reactivestreams.Subscriber,io.micronaut.context.python.PythonReactiveContext)" class="member-name-link">subscribe</a><wbr>(<a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a>&lt;?&gt;&nbsp;publisher,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T,<wbr>R&gt;&nbsp;@Nullable <a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a><wbr>&lt;R&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#mapKnownItems(org.reactivestreams.Publisher,java.util.function.Function)" class="member-name-link">mapKnownItems</a><wbr>(<a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a>&lt;T&gt;&nbsp;publisher,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;T, @Nullable R&gt;&nbsp;mapper)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Map now the items of a publisher whose items are known before it is subscribed: a
+<code>Publishers.just</code>, and with Reactor a constant (<code>Mono.just</code>, <code>Mono.justOrEmpty</code>,
+<code>Flux.just(item)</code>, <code>Mono.empty</code>, <code>Flux.empty</code>) or an array publisher
+(<code>Flux.just(a, b)</code>, <code>Flux.fromArray</code>).</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#subscribe(org.reactivestreams.Publisher,org.reactivestreams.Subscriber,io.micronaut.context.python.PythonReactiveContext)" class="member-name-link">subscribe</a><wbr>(<a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a>&lt;?&gt;&nbsp;publisher,
  <a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Subscriber.html" title="class or interface in org.reactivestreams" class="external-link">Subscriber</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;subscriber,
  @Nullable <a href="PythonReactiveContext.html" title="class in io.micronaut.context.python">PythonReactiveContext</a>&nbsp;reactiveContext)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Subscribe to a publisher within a reactive context: the propagated context is in scope during
 the subscription and the Reactor context is written above the subscriber, so the source sees
 both.</div>
@@ -160,7 +170,8 @@ both.</div>
 <div class="block">Map the items of a publisher Python code returned. <a href="../../core/async/publisher/Publishers.html#map(org.reactivestreams.Publisher,java.util.function.Function)"><code>Publishers.map(Publisher, Function)</code></a>
 wraps the subscriber in a plain Reactive Streams subscriber, so a source such as
 <code>Mono.deferContextual</code> or a <code>MANDATORY</code> transaction would see an empty Reactor
-context; here a <code>Mono</code> stays a <code>Mono</code> and the context of the subscriber is kept.</div>
+context; here a <code>Mono</code> stays a <code>Mono</code>, any other single publisher (a
+<code>Publishers.just</code>) becomes one, and the context of the subscriber is kept.</div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
 <dd><span id="map(org.reactivestreams.Publisher,java.util.function.Function)-type-param-T"><code>T</code> - The source item type</span></dd>
@@ -170,6 +181,34 @@ context; here a <code>Mono</code> stays a <code>Mono</code> and the context of t
 <dd><code>mapper</code> - The item mapper</dd>
 <dt>Returns:</dt>
 <dd>The mapped publisher</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="mapKnownItems(org.reactivestreams.Publisher,java.util.function.Function)">
+<h3>mapKnownItems</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T,<wbr>R&gt;</span>&nbsp;<span class="return-type">@Nullable <a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a>&lt;R&gt;</span>&nbsp;<span class="element-name">mapKnownItems</span><wbr><span class="parameters">(<a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a>&lt;T&gt;&nbsp;publisher,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;T, @Nullable R&gt;&nbsp;mapper)</span></div>
+<div class="block">Map now the items of a publisher whose items are known before it is subscribed: a
+<code>Publishers.just</code>, and with Reactor a constant (<code>Mono.just</code>, <code>Mono.justOrEmpty</code>,
+<code>Flux.just(item)</code>, <code>Mono.empty</code>, <code>Flux.empty</code>) or an array publisher
+(<code>Flux.just(a, b)</code>, <code>Flux.fromArray</code>). A Python call returns such a publisher with
+items it has already made, and mapping them while the call holds its context copies them before
+the context is released; the items of any other publisher, a <code>Mono.error(Supplier)</code> or a
+<code>Mono.fromCallable</code> among them, are known only once it is subscribed, and it is not
+subscribed here, so it stays lazy. A Mono or a single publisher stays single. When an item fails
+to map, the publisher emits the items mapped before it, then the failure.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="mapKnownItems(org.reactivestreams.Publisher,java.util.function.Function)-type-param-T"><code>T</code> - The source item type</span></dd>
+<dd><span id="mapKnownItems(org.reactivestreams.Publisher,java.util.function.Function)-type-param-R"><code>R</code> - The mapped item type</span></dd>
+<dt>Parameters:</dt>
+<dd><code>publisher</code> - The source publisher</dd>
+<dd><code>mapper</code> - The item mapper</dd>
+<dt>Returns:</dt>
+<dd>A publisher of the mapped items, or <code>null</code> when the items are not known yet or one maps to <code>null</code></dd>
 </dl>
 </div>
 </section>
