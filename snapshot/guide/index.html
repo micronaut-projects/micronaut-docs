@@ -53265,7 +53265,7 @@ runtime = [
 </p>
 </div>
 <div class="paragraph">
-<p>The server must also be configured to <a href="#serverConfiguration">use native transport</a> (epoll or kqueue).</p>
+<p>The server must also be configured to <a href="#serverConfiguration">use native transport</a> (epoll or io_uring on Linux, kqueue on macOS).</p>
 </div>
 <div class="openblock">
 <div class="content">
@@ -74494,7 +74494,8 @@ virtual = false</code></pre>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.python.pool.enabled=true
 micronaut.python.pool.size=8
-micronaut.python.pool.warn-wait=2s</code></pre>
+micronaut.python.pool.warn-wait=2s
+micronaut.python.pool.max-wait=30s</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -74504,7 +74505,8 @@ micronaut.python.pool.warn-wait=2s</code></pre>
     pool:
       enabled: true
       size: 8
-      warn-wait: 2s</code></pre>
+      warn-wait: 2s
+      max-wait: 30s</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -74512,7 +74514,8 @@ micronaut.python.pool.warn-wait=2s</code></pre>
 <pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.python.pool]
 enabled = true
 size = 8
-warn-wait = "2s"</code></pre>
+warn-wait = "2s"
+max-wait = "30s"</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -74523,6 +74526,7 @@ warn-wait = "2s"</code></pre>
       enabled = true
       size = 8
       warnWait = "2s"
+      maxWait = "30s"
     }
   }
 }</code></pre>
@@ -74537,6 +74541,7 @@ warn-wait = "2s"</code></pre>
         enabled = true
         size = 8
         warn-wait = "2s"
+        max-wait = "30s"
       }
     }
   }
@@ -74551,7 +74556,8 @@ warn-wait = "2s"</code></pre>
       "pool": {
         "enabled": true,
         "size": 8,
-        "warn-wait": "2s"
+        "warn-wait": "2s",
+        "max-wait": "30s"
       }
     }
   }
@@ -74562,6 +74568,9 @@ warn-wait = "2s"</code></pre>
 </div>
 <div class="paragraph">
 <p><code>enabled</code> defaults to <code>true</code>. <code>size</code> is the target number of additional GraalPy contexts; a value of <code>0</code> selects the default, which is half the number of available processors, at least <code>2</code> and at most <code>8</code>. Contexts are created lazily and each one consumes memory and requires initialization work. Compiled Python code is shared across contexts where possible. <code>warn-wait</code>, <code>2s</code> by default, is how long a request waits for an available context before a warning is logged, and is the signal to use when tuning <code>size</code>; set it to <code>0s</code> to turn the warning off.</p>
+</div>
+<div class="paragraph">
+<p><code>max-wait</code> bounds that wait. It is unset by default, and a borrow then waits as long as it takes; with a positive duration, a borrow fails with an <code>IllegalStateException</code> once it has waited that long without a context being released and without room to create one. A context that becomes available as the wait expires is still handed to the waiting caller, and the limit covers only the wait: a caller that gets room to create a context goes on to build it, however long that takes. Set <code>max-wait</code> well above <code>warn-wait</code>, so that the warning reports a pool that is too small before requests start to fail.</p>
 </div>
 <div class="paragraph">
 <p>Preparing a pooled context is most of the cost of the first request an application serves: it initializes a GraalPy interpreter and imports the runtime module that every Python call goes through, which in turn imports <code>asyncio</code> and other modules that are slow to load. <code>prestart</code> moves that work off the request path: once the application has started, a background thread creates and warms up that many pooled contexts, so the first requests find one ready. It defaults to <code>1</code>, which removes the wait from the first request without filling a pool that an idle application may never need, and to <code>0</code> in the <code>test</code> environment, where many short-lived application contexts would each build a context that their tests compete with for processors. Set it to <code>0</code> to create every context on demand, or up to <code>size</code> to have the whole pool ready before load arrives. A request that arrives while a context is being pre-started waits for that context rather than building a second one, and an application that stops meanwhile closes the context once it is built.</p>
@@ -74836,6 +74845,12 @@ enabled = false</code></pre>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.python.pool.max-wait</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum amount of time a caller waits to borrow a pooled context before failing with an {@link IllegalStateException}: the borrow fails if, for that long, no pooled context was released and no new one could be created. It bounds the wait, not the creation of a context the caller goes on to build. {@code null} (the default), zero, or a negative duration waits indefinitely (since 5.3.1).</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.python.pool.prestart</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.Integer</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The number of pooled contexts to create on a background thread once the application has started, so that the first requests find a context ready instead of waiting for one to initialize. Defaults to {@code 1}, or to {@code 0} in the {@code test} environment; {@code 0} turns it off. At most {@code size} contexts are created.</p></td>
@@ -74955,15 +74970,15 @@ allow-native-access = true
 <div class="sect2">
 <h3 id="_pool_statistics">Pool statistics</h3>
 <div class="paragraph">
-<p>The <code>PythonContextExecutor</code> bean reports a snapshot of the pool through <code>statistics()</code>: the target size, the number of pooled, idle and event-loop contexts, how many borrows there were, how many of them had to wait, and the total and longest wait. With <code>micronaut-management</code> on the classpath the same snapshot is served by the <code>pythonpool</code> endpoint, which is sensitive by default:</p>
+<p>The <code>PythonContextExecutor</code> bean reports a snapshot of the pool through <code>statistics()</code>: the target size, the number of pooled, idle and event-loop contexts, how many borrows there were, how many of them had to wait, the total and longest wait, how many contexts are borrowed right now, and how many threads are waiting for one. With <code>micronaut-management</code> on the classpath the same snapshot is served by the <code>pythonpool</code> endpoint, which is sensitive by default:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"enabled":true,"targetSize":8,"pooledContexts":3,"idleContexts":2,"eventLoopContexts":1,"borrows":1204,"waits":3,"totalWaitMillis":41,"maxWaitMillis":22,"closed":false}</code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"enabled":true,"targetSize":8,"pooledContexts":3,"idleContexts":2,"eventLoopContexts":1,"borrows":1204,"waits":3,"totalWaitMillis":41,"maxWaitMillis":22,"closed":false,"activeContexts":1,"waitingThreads":0}</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>A growing <code>waits</code> count with <code>maxWaitMillis</code> near <code>warn-wait</code> means the pool is too small for the load; <code>idleContexts</code> staying close to <code>pooledContexts</code> means it is larger than needed. Applications that use Micrometer can bind the snapshot to gauges with a <code>MeterBinder</code>.</p>
+<p>A growing <code>waits</code> count with <code>maxWaitMillis</code> near <code>warn-wait</code> means the pool is too small for the load; <code>idleContexts</code> staying close to <code>pooledContexts</code> means it is larger than needed. <code>activeContexts</code> is the pooled contexts held by callers at the moment of the snapshot, <code>idleContexts</code> the ones ready to be borrowed, and <code>waitingThreads</code> the callers blocked waiting for one; a <code>waitingThreads</code> count that stays above zero is the live view of what <code>waits</code> counts after the fact. Applications that use Micrometer can bind the snapshot to gauges with a <code>MeterBinder</code>.</p>
 </div>
 </div>
 </div>

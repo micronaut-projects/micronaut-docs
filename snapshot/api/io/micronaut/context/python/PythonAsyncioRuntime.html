@@ -60,6 +60,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#toCompletionStage(org.graalvm.polyglot.Value)" tabindex="0">toCompletionStage(Value)</a></li>
 <li><a href="#toPublisher(org.graalvm.polyglot.Value)" tabindex="0">toPublisher(Value)</a></li>
+<li><a href="#toPublisher(org.graalvm.polyglot.Value,java.util.function.UnaryOperator)" tabindex="0">toPublisher(Value, UnaryOperator)</a></li>
 <li><a href="#generatorToPublisher(org.graalvm.polyglot.Value)" tabindex="0">generatorToPublisher(Value)</a></li>
 <li><a href="#awaitPublisher(org.graalvm.polyglot.Value,io.micronaut.context.python.PythonReactiveContext)" tabindex="0">awaitPublisher(Value, PythonReactiveContext)</a></li>
 <li><a href="#awaitJava(org.graalvm.polyglot.Value)" tabindex="0">awaitJava(Value)</a></li>
@@ -198,6 +199,15 @@ subscribed, in the reactive context of that subscriber: the publishers the corou
 are subscribed with the Reactor context (a reactive transaction status, for instance) and
 the propagated context of the subscriber.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#toPublisher(org.graalvm.polyglot.Value,java.util.function.UnaryOperator)" class="member-name-link">toPublisher</a><wbr>(org.graalvm.polyglot.Value&nbsp;value,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/UnaryOperator.html" title="class or interface in java.util.function" class="external-link">UnaryOperator</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link">CompletableFuture</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&gt;&nbsp;started)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">As <a href="#toPublisher(org.graalvm.polyglot.Value)"><code>toPublisher(Value)</code></a>, with the operation of the coroutine passed through a function
+once, when the first subscription starts it: what the function attaches runs once for the
+computation every subscriber shares, and the subscribers receive the result of the future it
+returns, so an action that future waits for runs before any of them receives the result.</div>
+</div>
 </div>
 </div>
 </div>
@@ -251,6 +261,28 @@ leaving the coroutine running for them.</div>
 <dd><code>value</code> - The Python coroutine or awaitable value.</dd>
 <dt>Returns:</dt>
 <dd>A publisher of the coroutine's result, empty when the coroutine returns <code>None</code>.</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="toPublisher(org.graalvm.polyglot.Value,java.util.function.UnaryOperator)">
+<h3>toPublisher</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html" title="class or interface in org.reactivestreams" class="external-link">Publisher</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name">toPublisher</span><wbr><span class="parameters">(org.graalvm.polyglot.Value&nbsp;value,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/UnaryOperator.html" title="class or interface in java.util.function" class="external-link">UnaryOperator</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link">CompletableFuture</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&gt;&nbsp;started)</span></div>
+<div class="block">As <a href="#toPublisher(org.graalvm.polyglot.Value)"><code>toPublisher(Value)</code></a>, with the operation of the coroutine passed through a function
+once, when the first subscription starts it: what the function attaches runs once for the
+computation every subscriber shares, and the subscribers receive the result of the future it
+returns, so an action that future waits for runs before any of them receives the result.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - The Python coroutine or awaitable value.</dd>
+<dd><code>started</code> - Applied to the operation of the coroutine when it starts</dd>
+<dt>Returns:</dt>
+<dd>A publisher of the result of the future <code>started</code> returns, empty when it is <code>null</code>.</dd>
+<dt>Since:</dt>
+<dd>5.3.0</dd>
 </dl>
 </div>
 </section>
