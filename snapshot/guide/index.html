@@ -32790,6 +32790,9 @@ CompletionStage&lt;String&gt; importPeople(AsyncRequestBody body) {
 <p>The limit <code>micronaut.server.max-request-buffer-size</code> applies to each element, not to the whole body: an element larger than the limit fails with <code>413</code>, while the body as a whole is only limited by <code>micronaut.server.max-request-size</code>. This holds even for a limit smaller than what the server receives before the method reads the elements, e.g. with the request headers.</p>
 </div>
 <div class="paragraph">
+<p>An element that cannot be decoded as the requested type fails its read, and the request is answered with <code>400 Bad Request</code>, like a <a href="../api/io/micronaut/http/annotation/Body.html">Body</a> argument that cannot be decoded. The exception the read fails with depends on the JSON mapper: a mapper that fails with a checked exception, such as Micronaut Serialization, fails it with a <a href="../api/io/micronaut/core/convert/exceptions/ConversionErrorException.html">ConversionErrorException</a> whose cause is that exception, while a mapper that fails with an unchecked exception, such as Jackson Databind, fails it with that exception, which its exception handler answers with <code>400</code> as well. The elements read before it are not affected. The same holds for the elements of a reactive <a href="../api/io/micronaut/http/annotation/Body.html">Body</a> argument, such as a <code>Publisher&lt;T&gt;</code>.</p>
+</div>
+<div class="paragraph">
 <p>A request of another media type fails the first read of the elements with <code>415 Unsupported Media Type</code>.</p>
 </div>
 <div class="admonitionblock important">
@@ -35152,6 +35155,12 @@ To serve static resources with the settings of a route, e.g. filters, conditions
 </td>
 </tr>
 </table>
+</div>
+<div class="sect2">
+<h3 id="_request_paths">Request Paths</h3>
+<div class="paragraph">
+<p>A mapping matches the raw request path the way a route does. Its literal segments, which are the server context path and the directories of the mapping, must appear in the request URL exactly as configured. Only the segments the wildcards match may be percent-encoded, and they are decoded before the resource is looked up. No segment may percent-encode a letter, a digit, or one of <code>-._~</code>: such a request matches nothing. With the mapping <code>/docs/<strong></code> and the context path <code>/app</code>, <code>/app/docs/my%20file.txt</code> serves <code>my file.txt</code>, but <code>/app/d%6Fcs/my%20file.txt</code> and <code>/%61pp/docs/my%20file.txt</code> match nothing. A literal character that a URL cannot contain as it is, such as a space or a character outside ASCII, is matched in its percent-encoded UTF-8 form: the mapping <code>/team files/</strong></code> matches <code>/team%20files/index.html</code>, and <code>/100%/**</code> matches <code>/100%25/index.html</code>. A path with a <code>.</code> or <code>..</code> segment in the part the wildcards match never resolves to a resource.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_pre_compressed_files">Pre-compressed Files</h3>
@@ -74857,6 +74866,86 @@ Python context pooling, including the <code>@ContextPooled</code> scope, is expe
 </td>
 </tr>
 </table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_c_extensions_in_pooled_contexts">C extensions in pooled contexts</h4>
+<div class="paragraph">
+<p>A C extension module, such as NumPy, <code>pydantic-core</code> or the <code>sqlite3</code> and <code>ctypes</code> modules of the standard library, loads only in a context allowed native access (<code>graalpy.context.allow-native-access</code>). GraalPy additionally lets only one context of a process load C extensions, and it keeps that hold until the process exits: once a context has imported one, importing one in any other context fails with <code>SystemError: Option python.IsolateNativeModules is set to 'false' and a second GraalPy context attempted to load a native module</code>. Which context imports one first depends on the traffic, so a pooled application fails only the requests that happen to reach another context. The pool therefore logs a warning at startup when its contexts are allowed native access, whether by configuration or by a <code>GraalPyContextCustomizer</code>, and <code>python.IsolateNativeModules</code> is not configured. The option is recognised under <code>graalpy.context.options</code>, under <code>graalpy.engine.options</code> and as the <code>polyglot.python.IsolateNativeModules</code> system property (the last two need <code>graalpy.engine.allow-experimental-options: true</code>, since the option is experimental), but not when a customizer sets it, because a <code>Context.Builder</code> cannot be read back: configure it in one of the recognised places to avoid the warning.</p>
+</div>
+<div class="paragraph">
+<p>On Linux and Windows the experimental GraalPy option <code>python.IsolateNativeModules</code> lets every context load C extensions: GraalPy copies the C API library and each extension module it loads once per context, into the virtual environment or the temporary directory, which needs <code>patchelf</code> (Linux) or <code>delvewheel</code> 1.13.0 or later (Windows) on the <code>PATH</code> or in the virtual environment. Every context of the process must set it, which configuring it under <code>graalpy.context.options</code> does for the primary, pooled and event-loop contexts alike:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">graalpy.context.allow-native-access=true
+graalpy.context.options.python.IsolateNativeModules=true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">graalpy:
+  context:
+    allow-native-access: true
+    options:
+      python.IsolateNativeModules: "true"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[graalpy.context]
+allow-native-access = true
+
+[graalpy.context.options]
+"python.IsolateNativeModules" = "true"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">graalpy {
+  context {
+    allowNativeAccess = true
+    options {
+      python.IsolateNativeModules = "true"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  graalpy {
+    context {
+      allow-native-access = true
+      options {
+        "python.IsolateNativeModules" = "true"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "graalpy": {
+    "context": {
+      "allow-native-access": true,
+      "options": {
+        "python.IsolateNativeModules": "true"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>GraalPy cannot copy the Mach-O libraries of macOS, where the option makes every C extension import fail. Disable the pool on macOS when the application uses C extensions. Whether an extension works in several isolated contexts also depends on the extension: one that bundles shared libraries of its own or keeps process-wide native state may not, so test the exact packages under load.</p>
 </div>
 <div class="paragraph">
 <p>The current GIL and virtual-thread limitations are temporary. A future GraalPy release will provide GIL-free Python execution and virtual-thread support; revisit the executor and pool recommendations when using that runtime.</p>
