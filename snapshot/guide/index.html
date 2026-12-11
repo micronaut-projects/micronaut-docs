@@ -987,7 +987,7 @@
         <h1>Micronaut Core</h1>
         <p></p>
         <p>Core components supporting the Micronaut Framework</p>
-        <p><strong>Version:</strong> 5.3.1-SNAPSHOT </p>
+        <p><strong>Version:</strong> 5.3.1 </p>
     </div>
     
 <h1 id="introduction"><a class="anchor" href="#introduction"></a>1 Introduction</h1>
@@ -1124,6 +1124,12 @@
 <h3 id="_active_health_checks_for_discovered_services_in_micronaut_framework_5_3">Active Health Checks for Discovered Services in Micronaut Framework 5.3</h3>
 <div class="paragraph">
 <p>The <code>health-check</code> setting of <code>micronaut.http.services.&lt;id&gt;</code> now belongs to the load balancer of the service, so it also probes the instances a <a href="#serviceDiscovery">discovery client</a> finds: enable it for a service id without <code>urls</code>. The probes follow the instance list as it changes. A probed-unhealthy instance is left out of the selection like an instance ejected by outlier detection, and shows in <code>LoadBalancer.getOutlierEjectionStates()</code>. When every instance is unhealthy, all of them are used, or none with <code>health-check-all-unhealthy: none</code>. The existing <code>health-check</code>, <code>health-check-uri</code> and <code>health-check-interval</code> settings keep working unchanged. See <a href="#clientSideLoadBalancing">Client Side Load Balancing</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_http3_discovery_with_alt_svc_in_micronaut_framework_5_3">HTTP/3 Discovery with Alt-Svc in Micronaut Framework 5.3</h3>
+<div class="paragraph">
+<p>With <code>micronaut.http.client.follow-alt-svc</code> enabled, the Netty HTTP client starts on TCP and moves an origin to HTTP/3 once it advertises an <code>h3</code> alternative with the <code>Alt-Svc</code> header. If the QUIC connection fails, the request falls back to TCP. See <a href="#clientHttp3AltSvc">Following Alt-Svc to HTTP/3</a>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -2272,7 +2278,7 @@ repositories {
 }
 
 micronaut {
-    version = "5.3.1-SNAPSHOT" <i class="conum" data-value="2"></i><b>(2)</b>
+    version = "5.3.1" <i class="conum" data-value="2"></i><b>(2)</b>
 }</code></pre>
 </div>
 </div>
@@ -15054,8 +15060,8 @@ final class AccountService {
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
     ...
-    annotationProcessor "io.micronaut:micronaut-inject-java:5.3.1-SNAPSHOT"
-    compileOnly "io.micronaut:micronaut-inject-java:5.3.1-SNAPSHOT"
+    annotationProcessor "io.micronaut:micronaut-inject-java:5.3.1"
+    compileOnly "io.micronaut:micronaut-inject-java:5.3.1"
     ...
 }</code></pre>
 </div>
@@ -15477,7 +15483,7 @@ Previously, we recommended using <code>Micronaut.defaultEnvironments("dev")</cod
 | |\/| | |/ __| '__/ _ \| '_ \ / _` | | | | __|
 | |  | | | (__| | | (_) | | | | (_| | |_| | |_
 |_|  |_|_|\___|_|  \___/|_| |_|\__,_|\__,_|\__|
-  Micronaut (5.3.1-SNAPSHOT)
+  Micronaut (5.3.1)
 
 17:07:22.997 [main] INFO  io.micronaut.runtime.Micronaut - Startup completed in 611ms. Server Running: http://localhost:8080</code></pre>
 </div>
@@ -64595,7 +64601,7 @@ buffering more unread response data per connection.</p>
 <p>Since Micronaut framework 4.x, Micronaut&#8217;s Netty-based HTTP client can be configured to support HTTP/3.</p>
 </div>
 <div class="paragraph">
-<p>Instead of the TCP used for HTTP/1.1 and HTTP/2, HTTP/3 runs on UDP. If the client is configured with the special <code>h3</code> value for the <code>alpn-modes</code> property, the client will automatically use HTTP/3 over UDP instead of HTTP/1.1 or HTTP/2 over TCP. At this time, the client cannot fall back to TCP if the server does not support HTTP/3.</p>
+<p>Instead of the TCP used for HTTP/1.1 and HTTP/2, HTTP/3 runs on UDP. If the client is configured with the special <code>h3</code> value for the <code>alpn-modes</code> property, the client will automatically use HTTP/3 over UDP instead of HTTP/1.1 or HTTP/2 over TCP. In this mode, the client cannot fall back to TCP if the server does not support HTTP/3. To discover HTTP/3 support instead, see <a href="#clientHttp3AltSvc">Following Alt-Svc to HTTP/3</a> below.</p>
 </div>
 <div class="openblock">
 <div class="title">Enabling HTTP/3 in Clients</div>
@@ -64686,6 +64692,100 @@ runtime = [
 </div>
 </div>
 </p>
+</div>
+<div class="sect1">
+<h2 id="clientHttp3AltSvc">Following Alt-Svc to HTTP/3</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Servers usually advertise HTTP/3 with the <code>Alt-Svc</code> response header (<a href="https://www.rfc-editor.org/rfc/rfc7838">RFC 7838</a>), for example <code>Alt-Svc: h3=":443"; ma=86400</code>. With <code>follow-alt-svc</code> enabled, the client starts every HTTPS origin on TCP as usual (HTTP/2 or HTTP/1.1, depending on <code>alpn-modes</code>), and once a response advertises an <code>h3</code> alternative, sends the following requests to that origin over HTTP/3:</p>
+</div>
+<div class="openblock">
+<div class="title">Following Alt-Svc to HTTP/3</div>
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.http.client.follow-alt-svc=true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  http:
+    client:
+      follow-alt-svc: true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+follow-alt-svc = true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  http {
+    client {
+      followAltSvc = true
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    http {
+      client {
+        follow-alt-svc = true
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "http": {
+      "client": {
+        "follow-alt-svc": true
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>The client behaves as follows:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It remembers the most preferred <code>h3</code> alternative of each origin (scheme, host and port) for the advertised max age (<code>ma</code>, one day by default and seven days at most, counted from the <code>Age</code> of the response). A later <code>Alt-Svc</code> header of the origin replaces it, and <code>Alt-Svc: clear</code> removes it. Responses without the header, and responses to requests whose <code>Host</code> header names another host, leave it unchanged. A <code>421 Misdirected Request</code> from the alternative removes it. At most 1024 origins are remembered.</p>
+</li>
+<li>
+<p>Only alternatives on the host of the origin are used (<code>h3=":443"</code>) by default. Alternatives that name another host are ignored, so that a server cannot make the client resolve other names or send QUIC packets to other addresses, such as internal ones. Set <code>follow-alt-svc-other-hosts</code> to <code>true</code> to use them too: the client resolves their host with its resolver, without blocking the event loop, and the TLS handshake still authenticates the origin host.</p>
+</li>
+<li>
+<p>The QUIC connection offers only the <code>h3</code> protocol, and its TLS handshake authenticates the origin host.</p>
+</li>
+<li>
+<p>If the QUIC connection to the alternative fails or is not established within the <code>connect-timeout</code> (three seconds at most), the request is sent over TCP instead, and the alternative is not used for five minutes, and twice as long after each further failure, up to a day. This fallback covers only acquiring the connection: once a request has a QUIC stream, a connection that closes before the first response fails that request, and the alternative is then not used for later requests. A request that waits too long for a working QUIC connection, for example because all of its streams are busy, is also sent over TCP, but the alternative stays in use.</p>
+</li>
+<li>
+<p>Only <code>https</code> origins are upgraded. Requests through a proxy, requests that offer to switch protocols with <code>Upgrade</code>, and WebSocket connections always use TCP. A client whose SSL configuration sets a hostname verifier does not follow <code>Alt-Svc</code>, because the QUIC handshake does not apply it.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>As with the <code>h3</code> ALPN mode, the netty HTTP/3 codec needs to be on the classpath.</p>
+</div>
+</div>
 </div>
 
 <h2 id="clientSample"><a class="anchor" href="#clientSample"></a>7.10 HTTP Client Sample</h2>
