@@ -78831,6 +78831,9 @@ runtime = [
 <p>Without the module, a coroutine has no Micronaut event loop: a standard Python loop drives it to completion on the calling thread, and <code>run_in_executor(None, &#8230;&#8203;)</code> still uses Micronaut&#8217;s <code>io</code> executor (<code>TaskExecutors.IO</code>). A coroutine started on a Netty event-loop thread in this situation runs on the <code>io</code> executor instead, with a warning, since driving it on that thread would block the event loop and every client call that needs it.</p>
 </div>
 <div class="paragraph">
+<p>That loop refuses the executor and subprocess APIs that need Python threads or selectable pipes, which a Micronaut GraalPy context does not allow, with a <code>NotImplementedError</code> that says what to use instead, as the Micronaut loop does (see <a href="#asyncioUnsupported">[asyncioUnsupported]</a>): <code>run_in_executor</code> with a <code>ThreadPoolExecutor</code> or a <code>ProcessPoolExecutor</code>, and <code>asyncio.create_subprocess_exec</code> and <code>asyncio.create_subprocess_shell</code>. Use <code>run_in_executor(None, &#8230;&#8203;)</code> for blocking work, and call the blocking <code>subprocess</code> API (<code>subprocess.run</code>, <code>subprocess.check_output</code>) through it to run a process; with the emulated POSIX layer of a default context, have the process write to one pipe at most (<code>stdout=subprocess.PIPE</code>, with <code>stderr=subprocess.STDOUT</code> to merge the two), since reading two at once (<code>capture_output=True</code>) needs <code>select</code>, which that layer does not provide. An executor that starts no Python threads, such as one that hands the call to a Java <code>ExecutorService</code>, is used as usual, and a context whose customizer allows threads (<code>allowCreateThread</code>) keeps the thread and process pools.</p>
+</div>
+<div class="paragraph">
 <p>The module provides the Python-visible event-loop behavior. Its Java runtime classes are framework internals and should not be used directly by applications.</p>
 </div>
 <div class="paragraph">
@@ -79268,7 +79271,7 @@ async def events(self) -&gt; AsyncIterator[Event[Tick]]:  # <b class="conum">(1)
 <p><code>loop.run_forever()</code> and <code>loop.run_until_complete(&#8230;&#8203;)</code> on Micronaut-managed loops</p>
 </li>
 <li>
-<p>Custom executors in <code>loop.run_in_executor(executor, &#8230;&#8203;)</code></p>
+<p>Custom executors in <code>loop.run_in_executor(executor, &#8230;&#8203;)</code>: use <code>loop.run_in_executor(None, &#8230;&#8203;)</code>, which runs the call on Micronaut&#8217;s <code>io</code> executor</p>
 </li>
 <li>
 <p>Eager task execution with <code>loop.create_task(&#8230;&#8203;, eager_start=&#8230;&#8203;)</code> or <code>asyncio.TaskGroup.create_task(&#8230;&#8203;, eager_start=&#8230;&#8203;)</code></p>
@@ -79283,7 +79286,7 @@ async def events(self) -&gt; AsyncIterator[Event[Tick]]:  # <b class="conum">(1)
 <p>Selector registration APIs: <code>add_reader</code>, <code>remove_reader</code>, <code>add_writer</code>, and <code>remove_writer</code></p>
 </li>
 <li>
-<p>Subprocess APIs: <code>subprocess_exec</code> and <code>subprocess_shell</code></p>
+<p>Subprocess APIs: <code>subprocess_exec</code> and <code>subprocess_shell</code>, which <code>asyncio.create_subprocess_exec</code> and <code>asyncio.create_subprocess_shell</code> use: call the blocking <code>subprocess</code> API (<code>subprocess.run</code>, <code>subprocess.check_output</code>) through <code>loop.run_in_executor(None, &#8230;&#8203;)</code> instead</p>
 </li>
 <li>
 <p>Caller-supplied Python sockets: <code>sock=&#8230;&#8203;</code> on <code>create_connection</code>, <code>create_server</code>, <code>create_unix_connection</code>, <code>create_unix_server</code>, and <code>create_datagram_endpoint</code>, and a Python socket passed to <code>connect_accepted_socket</code></p>
