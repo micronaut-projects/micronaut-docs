@@ -74365,7 +74365,87 @@ enabled = false</code></pre>
 <h2 id="_context_settings">Context settings</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Settings of the GraalPy context builder are configured under <code>graalpy.context</code>, for example <code>graalpy.context.allow-create-thread</code> or <code>graalpy.context.allow-io</code>. The framework sets some of them on every context because the Python runtime depends on them, and refuses them at startup rather than ignoring them: <code>allow-experimental-options</code>, <code>allow-create-process</code>, <code>allow-environment-access</code>, <code>allow-value-sharing</code>, <code>allow-polyglot-access</code>, <code>allow-host-class-lookup</code>, <code>engine</code> and <code>log-handler</code>. Narrow the classes Python can look up with <code>graalpy.context.host-class-lookup</code>, described below. To change the builder in another way, implement <code>io.micronaut.context.python.GraalPyContextCustomizer</code> and register it in <code>META-INF/services/io.micronaut.context.python.GraalPyContextCustomizer</code>; customizers run after the framework&#8217;s settings, each time a context is built.</p>
+<p>Settings of the GraalPy context builder are configured under <code>graalpy.context</code>, for example <code>graalpy.context.allow-create-thread</code> or <code>graalpy.context.allow-native-access</code>. The framework sets some of them on every context because the Python runtime depends on them, and refuses them at startup rather than ignoring them: <code>allow-experimental-options</code>, <code>allow-create-process</code>, <code>allow-environment-access</code>, <code>allow-value-sharing</code>, <code>allow-polyglot-access</code>, <code>allow-host-class-lookup</code>, <code>engine</code> and <code>log-handler</code>. Narrow the classes Python can look up with <code>graalpy.context.host-class-lookup</code>, described below. To change the builder in another way, implement <code>io.micronaut.context.python.GraalPyContextCustomizer</code> and register it in <code>META-INF/services/io.micronaut.context.python.GraalPyContextCustomizer</code>; customizers run after the framework&#8217;s settings, each time a context is built.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sockets_and_processes">Sockets and processes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Python&#8217;s own socket APIs (<code>socket</code>, <code>select</code> and name resolution with <code>getaddrinfo</code>) are off by default: the application opts in to them. This is not a network sandbox, since Python code can still call Java classes that open connections. With the setting off, Python fails with <code>UnsupportedOperation: socket was excluded</code> (or <code>getaddrinfo</code>, <code>select</code>) when it opens a socket. HTTP clients and database drivers written in Python, such as httpx, redis-py or pg8000, need it, and so does <code>subprocess.run</code> with <code>capture_output=True</code> or <code>communicate()</code>, since it waits on the child&#8217;s pipes with <code>select</code>. Turn it on for every context the application builds, the pooled ones included:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">graalpy.context.allow-host-socket-access=true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">graalpy:
+  context:
+    allow-host-socket-access: true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[graalpy.context]
+allow-host-socket-access = true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">graalpy {
+  context {
+    allowHostSocketAccess = true
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  graalpy {
+    context {
+      allow-host-socket-access = true
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "graalpy": {
+    "context": {
+      "allow-host-socket-access": true
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Python code in the application can then open TCP and UDP sockets over IPv4 and IPv6, resolve host names, wait on sockets with <code>select</code> and <code>selectors</code>, use <code>ssl</code>, and start processes with <code>subprocess</code>, as on standalone GraalPy.</p>
+</div>
+<div class="paragraph">
+<p>Some features are not available:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>UNIX domain sockets: the <code>socket</code> module has no <code>AF_UNIX</code>. Connect over TCP instead, for example to <code>127.0.0.1</code> rather than a database&#8217;s socket file.</p>
+</li>
+<li>
+<p><code>sys.executable</code> names the interpreter inside the application&#8217;s virtual file system, so <code>subprocess.run([sys.executable, &#8230;&#8203;])</code> fails with <code>FileNotFoundError</code>. Run a host executable by its path.</p>
+</li>
+<li>
+<p><code>asyncio</code> resolves host names in its default executor, a thread pool, as CPython does, so <code>asyncio.open_connection</code> and other asyncio networking also need <code>graalpy.context.allow-create-thread: true</code>.</p>
+</li>
+</ul>
 </div>
 </div>
 </div>

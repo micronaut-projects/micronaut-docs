@@ -66,6 +66,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#getBuilder()" tabindex="0">getBuilder()</a></li>
 <li><a href="#getOptions()" tabindex="0">getOptions()</a></li>
 <li><a href="#getHostClassLookup()" tabindex="0">getHostClassLookup()</a></li>
+<li><a href="#isAllowHostSocketAccess()" tabindex="0">isAllowHostSocketAccess()</a></li>
+<li><a href="#setAllowHostSocketAccess(boolean)" tabindex="0">setAllowHostSocketAccess(boolean)</a></li>
 </ol>
 </li>
 </ol>
@@ -132,6 +134,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The configured options.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isAllowHostSocketAccess()" class="member-name-link">isAllowHostSocketAccess</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether Python code may open sockets, resolve host names and wait on sockets with <code>select</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setAllowHostSocketAccess(boolean)" class="member-name-link">setAllowHostSocketAccess</a><wbr>(boolean&nbsp;allowHostSocketAccess)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -214,6 +224,43 @@ library package its Python code touches.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>The allowed package prefixes, empty for no restriction</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isAllowHostSocketAccess()">
+<h3>isAllowHostSocketAccess</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isAllowHostSocketAccess</span>()</div>
+<div class="block">Whether Python code may open sockets, resolve host names and wait on sockets with <code>select</code>.
+<p>
+Off by default: Python's own socket APIs are available only to an application that opts in. It does not
+restrict Java classes that Python code calls, which may still open connections. HTTP clients and database
+drivers written in Python, such as httpx, redis-py or pg8000, need it,
+and so do <code>subprocess.run</code> with captured output and the selector of <code>asyncio</code>. Turned off,
+<code>socket.getaddrinfo</code>, <code>socket.socket</code> and <code>select</code> fail with
+<code>UnsupportedOperation: ... was excluded</code>.
+It applies to every context the application builds, the pooled ones included.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>Whether Python has host socket access</dd>
+<dt>Since:</dt>
+<dd>5.3.2</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setAllowHostSocketAccess(boolean)">
+<h3>setAllowHostSocketAccess</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setAllowHostSocketAccess</span><wbr><span class="parameters">(boolean&nbsp;allowHostSocketAccess)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>allowHostSocketAccess</code> - Whether Python code may open sockets, resolve host names and select</dd>
+<dt>Since:</dt>
+<dd>5.3.2</dd>
 </dl>
 </div>
 </section>
