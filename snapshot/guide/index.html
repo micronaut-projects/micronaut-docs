@@ -38640,6 +38640,9 @@ class BooksController {
 </tr>
 </table>
 </div>
+<div class="paragraph">
+<p>Returning an empty <code>java.util.Optional</code> triggers a 404 (Not Found) response too, and a present one is answered with its value. A Python route that returns the <code>Optional</code> of a Java method, such as a repository&#8217;s <code>findById</code>, is answered the same way when its hint is a class the compiler generates, such as the entity <code>Book</code>, whether it is hinted <code>&#8594; Book | None</code>, <code>&#8594; Optional[Book]</code> or not hinted at all. A route hinted with a scalar type, such as <code>&#8594; str | None</code>, converts what it returns to that type and does not read an <code>Optional</code>: return <code>found.orElse(None)</code> from it instead.</p>
+</div>
 <div class="admonitionblock note">
 <table>
 <tr>
@@ -74660,6 +74663,9 @@ virtual = false</code></pre>
 </div>
 </div>
 </div>
+</div>
+<div class="paragraph">
+<p>An application whose <code>io</code> executor is configured to use virtual threads (<code>micronaut.executors.io.virtual: true</code>, or the environment variable <code>MICRONAUT_EXECUTORS_IO_VIRTUAL=true</code>) fails to start with a <code>ConfigurationException</code> that names the property: set it to <code>false</code> or remove it. What counts is the threads the executor runs on: a <code>work-stealing</code> executor runs on platform threads whatever <code>virtual</code> says, an executor that names a <code>thread-factory-class</code> runs on the threads that class creates (the application also fails to start when they are virtual), and one whose class cannot be created falls back to virtual threads when <code>virtual</code> is set. The check runs a task on the executor at startup, once the primary GraalPy context is created, so an <code>io</code> executor that replaces the default one may inject that context. If the type of its threads cannot be verified, because the task is rejected, fails, does not complete within ten seconds (when every worker is busy, for example) or runs on the thread that submitted it (a busy pool whose rejection policy is <code>CallerRunsPolicy</code>), an executor configured with <code>virtual: true</code> (other than <code>work-stealing</code>) fails to start, and any other logs a warning. Calls into generated Python code that start on a virtual thread, of the <code>blocking</code> executor for example, move to the <code>io</code> executor, so a virtual <code>blocking</code> executor does not stop the application from starting.</p>
 </div>
 <div class="paragraph">
 <p>Micronaut routes synchronous generated Python methods and <code>asyncio.run_in_executor(None, &#8230;&#8203;)</code> to the <code>io</code> executor. A route annotated with <code>@ExecuteOn</code> runs on the executor it names, as a Java route does: the <code>blocking</code> executor is used when an operation is explicitly annotated with <code>@ExecuteOn(TaskExecutors.BLOCKING)</code>. Configure both when Python code can use either path. A statically compiled route that never enters Python is the exception: it runs on the event loop as a Java route does (see <a href="#staticCompilationEventLoop">[staticCompilationEventLoop]</a>). A synchronous method that returns a reactive type, a <code>Publisher[T]</code> or an <code>HttpResponse[Publisher[T]]</code>, also runs on the event loop as a Java one does, so its body must not block: annotate it with <code>@ExecuteOn(TaskExecutors.IO)</code> if it does. The <code>io</code> executor is a caching, platform-thread executor by default; specifying it explicitly makes the configuration safe if executor defaults change.</p>
