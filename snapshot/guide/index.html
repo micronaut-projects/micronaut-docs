@@ -75252,7 +75252,7 @@ class Contact:
 <p>Constraint options also include <code>message</code>, <code>groups</code>, and <code>payload</code>. Regular expressions and flags retain Jakarta/Java semantics, not Python <code>re</code> semantics; use enum members such as <code>validation.Pattern.Flag.CASE_INSENSITIVE</code>. Temporal, null, and whitespace checks likewise use the existing validators, without coercing or stripping Python values.</p>
 </div>
 <div class="paragraph">
-<p>Use <code>Annotated[Address, validation.Valid]</code> for cascaded validation of an introspected nested object. Annotation members are read from source and supported compile-time constants, not arbitrary evaluated expressions.</p>
+<p>Use <code>Annotated[Address, validation.Valid]</code> for cascaded validation of an introspected nested object. Annotation members are read from source and supported compile-time constants, not arbitrary evaluated expressions: use a literal, a module or class attribute bound to a literal, or a Java constant. Only annotation arguments have this limit. Other module-level code, such as <code>STATE = Path(os.environ.get("STATE", "/tmp/state"))</code>, runs when the module loads and the compiler does not read its arguments.</p>
 </div>
 </div>
 </div>
@@ -76573,6 +76573,46 @@ try:
 except NotEligibleException as rejected:
     print(rejected.getMessage())</code></pre>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_java_exceptions_thrown_from_python_code">Java exceptions thrown from Python code</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A Java <code>RuntimeException</code> thrown by Java code that Python called, such as an <code>IndexOutOfBoundsException</code> from a <code>java.util.ArrayList</code>, keeps its own stack trace, which ends in the GraalPy and Truffle classes the call went through. Micronaut adds the Python frames of the call to it as a suppressed exception named <code>Python call site</code>, so a log of the exception shows which Python code made the call. Only runtime exceptions get the entry: a checked exception, such as an <code>IOException</code>, does not, and neither does a runtime exception created with suppression disabled, which keeps no suppressed exceptions:</p>
+</div>
+<div class="listingblock">
+<div class="title">routes.py</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from java.util import ArrayList
+
+def handle():
+    return ArrayList().get(5)</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">java.lang.IndexOutOfBoundsException: Index 5 out of bounds for length 0
+	at java.base/java.util.Objects.checkIndex(Objects.java:365)
+	at java.base/java.util.ArrayList.get(ArrayList.java:428)
+	at com.oracle.truffle.host.HostMethodDesc$SingleMethod$MHBase.invokeHandle(HostMethodDesc.java:394)
+	...
+	Suppressed: io.micronaut.context.python.GraalPyExceptionHandler$PythonCallSite: Python call site <i class="conum" data-value="1"></i><b>(1)</b>
+		at &lt;python&gt;.handle(routes.py:4) <i class="conum" data-value="2"></i><b>(2)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The entry is added once, however many Python calls the exception passes through, and is not an exception the application suppressed</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>The Python frames, innermost first: the function <code>handle</code> of <code>routes.py</code> called <code>ArrayList.get</code> at line 4</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
@@ -78646,6 +78686,17 @@ dap = true</code></pre>
 </div>
 <div class="paragraph">
 <p>The exact options supported depend on the GraalVM version. Use <code>graalpy --help:tools</code> or consult the <a href="https://www.graalvm.org/latest/reference-manual/tools/">GraalVM tools documentation</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_breakpoint_and_pdb">breakpoint() and pdb</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>While a debugger such as the Chrome Inspector or a Debug Adapter Protocol client is attached, <code>breakpoint()</code> pauses in that debugger. Without one, it starts <code>pdb</code>, which reads its commands from the standard input of the application.</p>
+</div>
+<div class="paragraph">
+<p>An embedded GraalPy context cannot install signal handlers, so the standard <code>pdb</code> fails with <code>PermissionError</code> when it is told to continue and installs its <code>SIGINT</code> handler. Micronaut makes <code>nosigint=True</code> the default of <code>pdb.Pdb</code> in the application&#8217;s contexts when <code>pdb</code> is first imported, so <code>c</code> (continue) runs the rest of the request. Nothing else changes: <code>breakpoint(header=&#8230;&#8203;)</code>, a <code>sys.breakpointhook</code> the application sets, and the <code>PYTHONBREAKPOINT</code> environment variable, including <code>0</code> to turn <code>breakpoint()</code> off and a hook it names, work as in Python, also when they change while the application runs.</p>
 </div>
 </div>
 </div>
