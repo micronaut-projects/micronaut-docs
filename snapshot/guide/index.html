@@ -78696,6 +78696,174 @@ dap = true</code></pre>
 </div>
 </div>
 <div class="sect1">
+<h2 id="_source_files_in_tracebacks_and_debuggers">Source files in tracebacks and debuggers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The compiler copies the application&#8217;s Python sources into the GraalPy virtual file system, and the application imports them from there. By default, tracebacks, the stack frames of Python exceptions and the sources a debugger sees name a module by its virtual path, such as <code>/graalpy_vfs/src/example/service.py</code>. No editor can open that path, and a breakpoint set on the project file does not bind to the module.</p>
+</div>
+<div class="paragraph">
+<p>When the sources are on disk, as while the application is developed or tested, list the source directories in <code>graalpy.context.source-roots</code>:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">graalpy.context.source-roots[0]=/path/to/project/src/main/python
+graalpy.context.source-roots[1]=/path/to/project/src/test/python</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">graalpy:
+  context:
+    source-roots:
+      - /path/to/project/src/main/python
+      - /path/to/project/src/test/python</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[graalpy.context]
+source-roots = ["/path/to/project/src/main/python", "/path/to/project/src/test/python"]</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">graalpy {
+  context {
+    sourceRoots = ["/path/to/project/src/main/python", "/path/to/project/src/test/python"]
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  graalpy {
+    context {
+      source-roots = ["/path/to/project/src/main/python", "/path/to/project/src/test/python"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "graalpy": {
+    "context": {
+      "source-roots": ["/path/to/project/src/main/python", "/path/to/project/src/test/python"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>A module whose file lies at the same relative path under one of the directories, with the content it was compiled from, is then named after that file: tracebacks, exception stack frames and debuggers show <code>/path/to/project/src/main/python/example/service.py</code>, and a breakpoint set on that file suspends the module. The module still runs the source and bytecode of the virtual file system, and its <code><em>file</em></code> stays the virtual path. A module with no such file, such as a module the compiler generated, or whose file was changed since it was compiled, keeps its virtual path.</p>
+</div>
+<div class="paragraph">
+<p>To debug, also keep bytecode in memory with the experimental engine option <code>python.KeepBytecodeInMemory</code>. A debugger that instruments a module rereads its precompiled bytecode, and the GraalPy version Micronaut uses can fail to read it again from the virtual file system. The option needs experimental options enabled on the engine:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">graalpy.engine.allow-experimental-options=true
+graalpy.engine.options.python.KeepBytecodeInMemory=true
+graalpy.context.source-roots[0]=/path/to/project/src/main/python</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">graalpy:
+  engine:
+    allow-experimental-options: true
+    options:
+      python.KeepBytecodeInMemory: true
+  context:
+    source-roots:
+      - /path/to/project/src/main/python</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[graalpy.engine]
+allow-experimental-options = true
+
+[graalpy.engine.options]
+"python.KeepBytecodeInMemory" = true
+
+[graalpy.context]
+source-roots = ["/path/to/project/src/main/python"]</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">graalpy {
+  engine {
+    allowExperimentalOptions = true
+    options {
+      python.KeepBytecodeInMemory = true
+    }
+  }
+  context {
+    sourceRoots = ["/path/to/project/src/main/python"]
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  graalpy {
+    engine {
+      allow-experimental-options = true
+      options {
+        "python.KeepBytecodeInMemory" = true
+      }
+    }
+    context {
+      source-roots = ["/path/to/project/src/main/python"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "graalpy": {
+    "engine": {
+      "allow-experimental-options": true,
+      "options": {
+        "python.KeepBytecodeInMemory": true
+      }
+    },
+    "context": {
+      "source-roots": ["/path/to/project/src/main/python"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Development tools also build GraalPy contexts outside the application context, for example to run tests. Those contexts read the same setting from the <code>graalpy.context.source-roots</code> system property, a comma-separated list of directories:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">-Dgraalpy.context.source-roots=/path/to/project/src/main/python,/path/to/project/src/test/python</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Leave the setting unset for a packaged application: its sources are not on disk where it runs.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_breakpoint_and_pdb">breakpoint() and pdb</h2>
 <div class="sectionbody">
 <div class="paragraph">
