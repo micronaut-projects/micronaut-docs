@@ -74775,6 +74775,9 @@ max-wait = "30s"</code></pre>
 <div class="paragraph">
 <p>Preparing a pooled context is most of the cost of the first request an application serves: it initializes a GraalPy interpreter and imports the runtime module that every Python call goes through, which in turn imports <code>asyncio</code> and other modules that are slow to load. <code>prestart</code> moves that work off the request path: once the application has started, a background thread creates and warms up that many pooled contexts, so the first requests find one ready. It defaults to <code>1</code>, which removes the wait from the first request without filling a pool that an idle application may never need, and to <code>0</code> in the <code>test</code> environment, where many short-lived application contexts would each build a context that their tests compete with for processors. Set it to <code>0</code> to create every context on demand, or up to <code>size</code> to have the whole pool ready before load arrives. A request that arrives while a context is being pre-started waits for that context rather than building a second one, and an application that stops meanwhile closes the context once it is built.</p>
 </div>
+<div class="paragraph">
+<p>A pre-started context also imports the Python classes of the application&#8217;s beans before its first request, as that request would: their modules are imported and the classes resolved, but no instance is created and no method is called. A module that fails to import is left to its first use, which reports the failure as before. While a context imports them it is busy, as a borrowed context is: a request that arrives meanwhile uses another idle context, or creates one while the pool has fewer than <code>size</code> contexts, and otherwise waits for a context to be released, up to <code>max-wait</code>. With <code>size</code> and <code>prestart</code> both set to <code>1</code>, a request that arrives during the imports waits for them to finish. Only pre-started contexts are warmed up this way: a context created on demand imports the classes its requests use as it serves them, so set <code>prestart</code> to <code>size</code> when every context&#8217;s first request must be fast, for example ahead of autoscaling or in a serverless deployment. The application&#8217;s modules are not imported ahead of time when native access is allowed without native module isolation, because the context that imports a C extension first is the only one that can: that is, unless the GraalPy option <code>python.IsolateNativeModules</code> is set to <code>true</code> (see the warning the pool logs at startup), which GraalPy does not support on macOS, and no <code>GraalPyContextCustomizer</code> is registered, since a customizer could change the option after it is read.</p>
+</div>
 <div class="openblock">
 <div class="content">
 <div class="listingblock multi-language-sample">
@@ -75053,7 +75056,7 @@ enabled = false</code></pre>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.python.pool.prestart</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.Integer</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The number of pooled contexts to create on a background thread once the application has started, so that the first requests find a context ready instead of waiting for one to initialize. Defaults to {@code 1}, or to {@code 0} in the {@code test} environment; {@code 0} turns it off. At most {@code size} contexts are created.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The number of pooled contexts to create on a background thread once the application has started, so that the first requests find a context ready, with the Python classes of the application&#8217;s beans imported, instead of waiting for one to initialize. Defaults to {@code 1}, or to {@code 0} in the {@code test} environment; {@code 0} turns it off. At most {@code size} contexts are created.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -75222,6 +75225,51 @@ class OrderedTest:
 <td>A bare decorator is the annotation without members</td>
 </tr>
 </table>
+</div>
+<div class="sect1">
+<h2 id="_decorators_are_read_at_compile_time">Decorators Are Read at Compile Time</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The compiler reads decorators from source, so it sees a decorator only where it is applied with <code>@</code> to a function or class defined at module level or in a class body. A route or bean registered while the code runs is ignored, and the compiler reports a <code>dynamic-decorator</code> warning instead of leaving a route that answers 404:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from micronaut.http.annotation import Controller, Get
+
+def items():
+    return "items"
+
+for path in ("/items", "/products"):
+    Get(path)(items)  <i class="conum" data-value="1"></i><b>(1)</b>
+
+@Controller("/")
+class CatalogController:
+
+    @Get("/items")  <i class="conum" data-value="2"></i><b>(2)</b>
+    def items(self) -&gt; str:
+        return "items"
+
+    @Get("/products")
+    def products(self) -&gt; str:
+        return "products"</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Called as a function in a loop, the decorator registers nothing, and the compiler warns with <code>dynamic-decorator</code></td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Applied with <code>@</code> in a class body, each route is generated</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The same warning is reported for a decorated function or class defined inside a function body, a loop, or an <code>if</code>, <code>try</code> or <code>with</code> block.</p>
+</div>
+</div>
 </div>
 <div class="sect1">
 <h2 id="_dataclass_field_validation">Dataclass Field Validation</h2>
