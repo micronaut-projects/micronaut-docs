@@ -28234,6 +28234,9 @@ To read all the variables of the route with one argument, see <a href="#pathVari
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>A variable that matches a single path segment, such as <code>{id}</code> or <code>{id:[a-zA-Z]}`, never matches a value that decodes to a `/`: the variable receives the decoded value, which must still be a single segment. So `/books/{id}` does not match `/books/a%2Fb`, and the request is answered with `404`, even when the route reads the raw value with `raw()` of api:http.PathVariables[]. A variable whose regular expression matches a `/`, such as `{path:.}</code>, also matches an encoded one: for <code>/books/{path:.+}</code>, <code>/books/a%2Fb</code> binds <code>path</code> to <code>a/b</code>, and its raw value is <code>a%2Fb</code>. Such a variable receives the decoded value as it is, which can hold <code>..</code> segments: a route that resolves it as a path, for example against a directory, must check it.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
