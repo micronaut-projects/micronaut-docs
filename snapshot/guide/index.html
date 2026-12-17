@@ -11653,6 +11653,72 @@ Introspection Builder does not work with <a href="https://groovy-lang.org/metapr
 </tr>
 </table>
 </div>
+<div class="sect1">
+<h2 id="_omitted_arguments_and_explicit_nulls">Omitted arguments and explicit nulls</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>with(name, null)</code> leaves an argument unset, just as not calling <code>with</code> at all would. A constructor parameter that declares a default, such as a Kotlin default value, then takes its default. When a <code>null</code> must be passed as a value, for example when binding input in which a field can be absent or explicitly <code>null</code>, pass the constant <code>BeanIntrospection.FORCE_NULL</code> instead:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">@Introspected
+class Settings(val host: String = "localhost", val path: String? = "/")</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">BeanIntrospection&lt;Settings&gt; introspection = BeanIntrospection.getIntrospection(Settings.class);
+Settings defaults = introspection.builder()
+    .with("path", null) // left unset: path is "/"
+    .build();
+Settings noPath = introspection.builder()
+    .with("path", BeanIntrospection.FORCE_NULL) // an explicit null: path is null
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>instantiate(..)</code> methods of <a href="../api/io/micronaut/core/beans/BeanIntrospection.html">BeanIntrospection</a> accept the constant too: a <code>null</code> argument takes its default, and <code>FORCE_NULL</code> is passed as <code>null</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Settings noPath = introspection.instantiate(null, BeanIntrospection.FORCE_NULL); // host is "localhost", path is null</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Introspections compiled before <code>FORCE_NULL</code> existed pass it as <code>null</code>, and so give the parameter its default.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+For a Python dataclass, an explicit <code>None</code> can still select the default of a field whose default only Python can apply, such as <code>field(default_factory=&#8230;&#8203;)</code>, an enum member or a call, and of an <code>Optional</code> field with a default. The constructor of the Python class treats a <code>None</code> for such a field as omitted. Omitting the field works as described.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For a type created by a builder of its own, as <code>Person</code> above is, the builder decides what an unset argument becomes. Without <code>FORCE_NULL</code>, a nullable argument left unset is passed to its builder method as <code>null</code>. Once an argument is set to <code>FORCE_NULL</code>, only the arguments that were set reach the builder, so an argument left unset keeps the value the builder starts with:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// a builder that starts with nickname = "nick" and email = null
+Contact unsetNickname = introspection.builder()
+    .with("name", "Fred")
+    .build();                  // nickname is null: the builder's nickname(null) is called
+Contact keptNickname = introspection.builder()
+    .with("name", "Fred")
+    .with("email", BeanIntrospection.FORCE_NULL)
+    .build();                  // nickname is "nick": nickname(..) is not called</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A builder method without parameters, such as <code>enableTracing()</code>, is called only when its argument is set to <code>true</code>.</p>
+</div>
+</div>
+</div>
 
 <h2 id="introspectionEnums"><a class="anchor" href="#introspectionEnums"></a>3.18.14 Introspect Enums</h2>
 
@@ -48905,7 +48971,7 @@ A WebSocket endpoint can also be declared in code, as a route of the route build
 </ul>
 </div>
 <div class="paragraph">
-<p>A Netty <code>WebSocketFrame</code> argument is handed over to the method, which owns it, as in Netty&#8217;s own handlers: the method must release it, with <code>frame.release()</code> or <code>ReferenceCountUtil.release(frame)</code>, or send it on. Sending the frame consumes its reference, so an echo needs no <code>retain()</code>: <code>session.sendAsync(frame)</code>. A method that both sends the frame and keeps using it afterwards calls <code>retain()</code> before sending and releases it once done. The framework only releases a frame the method never receives, for example because another argument cannot be bound. A <code>ByteBuf</code> argument, in contrast, is released by the framework once the method, or the publisher or stage it returns, completes; to use it after that, call <code>retain()</code> on it and release it yourself.</p>
+<p>A Netty <code>WebSocketFrame</code> argument is handed over to the method, which owns it, as in Netty&#8217;s own handlers: the method must release it, with <code>frame.release()</code> or <code>ReferenceCountUtil.release(frame)</code>, or send it on. Sending the frame consumes its reference, so an echo needs no <code>retain()</code>: <code>session.sendAsync(frame)</code>. A method that both sends the frame and keeps using it afterwards calls <code>retain()</code> before sending and releases it once done. The framework only releases a frame the method never receives, for example because another argument cannot be bound. A <code>ByteBuf</code> argument, in contrast, is released by the framework once the method, or the publisher or stage it returns, completes; to use it after that, call <code>retain()</code> on it and release it yourself. Sending or broadcasting the buffer consumes a reference too, so a method that passes its <code>ByteBuf</code> argument on retains it first: <code>session.sendAsync(buf.retain())</code>. Without the <code>retain()</code>, the write and the framework release the same reference, and the buffer is freed while it may still be in use.</p>
 </div>
 </div>
 <div class="sect2">
