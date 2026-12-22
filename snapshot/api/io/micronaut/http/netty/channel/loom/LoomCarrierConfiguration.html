@@ -113,7 +113,14 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public record </span><span class="element-name type-name-label">LoomCarrierConfiguration</span>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;timeSliceLatency, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;timeSliceThroughput, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;fifoSwitchTime, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;taskFifoThreshold, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;blockTime, int&nbsp;throughputModeThreshold, int&nbsp;workSpillThreshold, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;workSpillMinQueueAge, int&nbsp;normalWarmupTasks)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">Configuration properties for the netty-based virtual thread scheduler. These properties are
-experimental and subject to change as the scheduler evolves, even in patch releases.</div>
+experimental and subject to change as the scheduler evolves, even in patch releases.
+<p>
+The virtual threads that run on an event loop share its carrier thread with its IO and are
+scheduled cooperatively. The time slices below are only checked between continuations, and work spilling
+only moves new virtual threads to other event loops. A continuation that does CPU-bound work for
+a long time, or that blocks while pinned to its carrier, therefore stalls everything else on that
+event loop (the IO of all its connections, its tasks and timeouts, and the other virtual threads
+queued on it) until it gives up the carrier. Such work should run on a separate executor.</div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>4.9.0</dd>
