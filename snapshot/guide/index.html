@@ -30552,6 +30552,9 @@ HttpResponse&lt;Map&lt;String, Object&gt;&gt; loadCart(ShoppingCart shoppingCart
 <p>Both properties default to <code>false</code>. Enable a header family only behind a trusted proxy that overwrites or removes those headers. The environment variable for <code>allow-xforwarded</code> is <code>MICRONAUT_SERVER_HOST_RESOLUTION_ALLOW_XFORWARDED</code>. Micronaut silently ignores the spelling <code>allow-x-forwarded</code> and its environment variable <code>MICRONAUT_SERVER_HOST_RESOLUTION_ALLOW_X_FORWARDED</code>.</p>
 </div>
 <div class="paragraph">
+<p>The same applies to the headers you configure below: the CORS filter trusts them to tell whether a request targets this machine. It does not let pages of other origins send them to a server on <code>localhost</code>, see <a href="#corsAllowedHeaders">Allowed Headers</a>.</p>
+</div>
+<div class="paragraph">
 <p>The behavior of which headers to pull the relevant data can be changed with the following configuration:</p>
 </div>
 <a id="io.micronaut.http.server.HttpServerConfiguration$HostResolutionConfiguration" href="#io.micronaut.http.server.HttpServerConfiguration$HostResolutionConfiguration">&#128279;</a>
@@ -54999,6 +55002,18 @@ allowed-headers = ["Content-Type", "Authorization"]</code></pre>
 </div>
 </div>
 </div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A page of another site cannot send the headers that <a href="#hostResolution">Host Resolution</a> reads to a server on <code>localhost</code>: <code>Forwarded</code>, <code>X-Forwarded-Host</code>, <code>X-Forwarded-Proto</code>, <code>X-Forwarded-Port</code>, and the configured host, protocol and port headers. The preflight is answered with <code>403 Forbidden</code>, unless a configuration allows the origin by name or <code>micronaut.server.cors.localhost-pass-through</code> is set.
+</td>
+</tr>
+</table>
 </div>
 
 <h2 id="corsExposedHeaders"><a class="anchor" href="#corsExposedHeaders"></a>6.39.10.6 Exposed Headers</h2>
