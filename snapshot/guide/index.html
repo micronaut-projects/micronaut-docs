@@ -68768,6 +68768,152 @@ max-ejection-percent = 50</code></pre>
 <div class="paragraph">
 <p>See <a href="../api/io/micronaut/http/client/loadbalance/OutlierDetectionConfiguration.html">OutlierDetectionConfiguration</a> and <a href="../api/io/micronaut/http/client/LoadBalancer.html#report-io.micronaut.discovery.ServiceInstance-io.micronaut.http.client.LoadBalancer.Outcome-">report-io.micronaut.discovery.ServiceInstance-io.micronaut.http.client.LoadBalancer.Outcome-</a>.</p>
 </div>
+<div class="paragraph">
+<p>A service can have its own <code>ssl</code> block. What the block does not set is taken from <code>micronaut.http.client.ssl</code>, so that a trust store configured for all clients also applies to the service:</p>
+</div>
+<div class="openblock">
+<div class="title">Overriding an SSL setting of a service</div>
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.http.client.ssl.trust-store.path=file:/path/to/private-ca.p12
+micronaut.http.client.ssl.trust-store.password=secret
+micronaut.http.services.foo.url=https://foo1
+micronaut.http.services.foo.ssl.handshake-timeout=5s</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  http:
+    client:
+      ssl:
+        trust-store:
+          path: file:/path/to/private-ca.p12
+          password: secret
+    services:
+      foo:
+        url: https://foo1
+        ssl:
+          handshake-timeout: 5s</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client.ssl.trust-store]
+path = "file:/path/to/private-ca.p12"
+password = "secret"
+
+[micronaut.http.services.foo]
+url = "https://foo1"
+
+[micronaut.http.services.foo.ssl]
+handshake-timeout = "5s"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  http {
+    client {
+      ssl {
+        trustStore {
+          path = "file:/path/to/private-ca.p12"
+          password = "secret"
+        }
+      }
+    }
+    services {
+      foo {
+        url = "https://foo1"
+        ssl {
+          handshakeTimeout = "5s"
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    http {
+      client {
+        ssl {
+          trust-store {
+            path = "file:/path/to/private-ca.p12"
+            password = "secret"
+          }
+        }
+      }
+      services {
+        foo {
+          url = "https://foo1"
+          ssl {
+            handshake-timeout = "5s"
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "http": {
+      "client": {
+        "ssl": {
+          "trust-store": {
+            "path": "file:/path/to/private-ca.p12",
+            "password": "secret"
+          }
+        }
+      },
+      "services": {
+        "foo": {
+          "url": "https://foo1",
+          "ssl": {
+            "handshake-timeout": "5s"
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The trust material is inherited if the service sets no <code>trust-store.path</code> or <code>trust-name</code>, and does not set <code>insecure-trust-all-certificates</code> to <code>true</code>.</p>
+</li>
+<li>
+<p>The key material is inherited if the service sets no <code>key-name</code> and no path in <code>key-store</code>.</p>
+</li>
+<li>
+<p>With an inherited store, <code>password</code>, <code>type</code>, <code>provider</code> and the <code>key</code> settings of the service still take precedence.</p>
+</li>
+<li>
+<p><code>protocols</code>, <code>ciphers</code>, <code>key-exchange-groups</code> and <code>pqc-policy</code> are inherited together, if the service sets none of them.</p>
+</li>
+<li>
+<p>Certificate providers and path-based stores are not mixed. A service with a path-based key store does not inherit a <code>trust-name</code>, and a service with only a <code>key-name</code> does not inherit a <code>trust-store.path</code>. The same applies the other way round, where <code>insecure-trust-all-certificates: true</code> counts as a path-based trust store. A warning is logged, and you should configure the missing material on the service.</p>
+</li>
+<li>
+<p>The other settings, such as <code>insecure-trust-all-certificates</code>, <code>endpoint-identification</code>, <code>handshake-timeout</code> and <code>prefer-openssl</code>, are not inherited.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Set <code>inherit</code> to <code>false</code> in the <code>ssl</code> block to take nothing from <code>micronaut.http.client.ssl</code>, for example for a public service that is verified with the default trust store of the JVM.</p>
+</div>
 
 <h2 id="clientSideLoadBalancing"><a class="anchor" href="#clientSideLoadBalancing"></a>10.3 Client Side Load Balancing</h2>
 
@@ -87476,6 +87622,25 @@ repositories {
 
 <div class="paragraph">
 <p>This section documents breaking changes between Micronaut versions</p>
+</div>
+<div class="sect2">
+<h3 id="_the_ssl_block_of_an_http_service_inherits_from_the_default_client_5_3_4">The <code>ssl</code> block of an HTTP service inherits from the default client (5.3.4)</h3>
+<div class="paragraph">
+<p>An <code>ssl</code> block of a service, <code>micronaut.http.services.&lt;id&gt;.ssl</code>, used to replace the whole configuration of <code>micronaut.http.client.ssl</code>: a service that only set <code>handshake-timeout</code> lost the trust store of the other clients and used the default trust store of the JVM. The service now takes the trust material, key material and handshake settings it does not set from <code>micronaut.http.client.ssl</code>, see <a href="#serviceDiscoveryManual">Manual Service Discovery Configuration</a>. For a service that has an <code>ssl</code> block, this means:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It no longer trusts the default certificate authorities of the JVM if a trust store is configured for the default client and the service sets none.</p>
+</li>
+<li>
+<p>It presents the client certificate of the default client if it sets none, as a service without an <code>ssl</code> block already does.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Set <code>micronaut.http.services.&lt;id&gt;.ssl.inherit</code> to <code>false</code> to restore the previous behaviour for a service.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_requests_from_other_origins_are_rejected_on_endpoints_and_on_loopback_servers_5_3">Requests from other origins are rejected on endpoints and on loopback servers (5.3)</h3>
