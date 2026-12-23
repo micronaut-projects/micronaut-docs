@@ -370,8 +370,12 @@ visited, adding the beans that follow from it, and validating the result. A bean
 <a href="../VisitorContext.html#registerBean(io.micronaut.inject.ast.ClassElement,io.micronaut.inject.ast.Element...)"><code>VisitorContext.registerBean(ClassElement, io.micronaut.inject.ast.Element...)</code></a> is written by every
 compiler, javac, KSP, Groovy and Python. A source generated here is not visited anymore.</p>
 
-<p>A visitor that implements this method has to return <code>true</code> from <a href="../TypeElementVisitor.html#aggregatesCompilation()"><code>TypeElementVisitor.aggregatesCompilation()</code></a>, so
-that the build knows before the compilation starts that the visitor has to see every class again whenever a
+<p>A visitor that only learns here that every round is over, for work that follows from a single class, does
+that work under javac in the call of <a href="../TypeElementVisitor.html#finish(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finish(VisitorContext)</code></a> that follows, and does not aggregate the
+compilation.</p>
+
+<p>Any other visitor that implements this method has to return <code>true</code> from <a href="../TypeElementVisitor.html#aggregatesCompilation()"><code>TypeElementVisitor.aggregatesCompilation()</code></a>,
+so that the build knows before the compilation starts that the visitor has to see every class again whenever a
 class is changed, added or removed: an incremental compilation otherwise compiles the changed sources only, so
 the visitors would see only them, here as in every other method, and a visitor that writes nothing for the
 classes it saw would not be given the others in the next compilation. Everything written as a result of this

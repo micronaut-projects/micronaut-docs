@@ -453,8 +453,11 @@ deletes one of them replaces or deletes the definition. Under javac, Gradle trac
 processor by the top level types of their originating elements, and disables incremental annotation processing
 when a file has none or several of them, so that the subsequent affected compilations compile all sources: a
 definition written during the rounds is therefore reported to Gradle with its first originating element only,
-and one written once every round is over without originating element, since it follows from the whole
-compilation, see <a href="../../../inject/visitor/TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a>.</p>
+and one registered from <a href="../../../inject/visitor/TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a> without originating element,
+since it follows from the whole compilation. One registered from
+<a href="../../../inject/visitor/TypeElementVisitor.html#finish(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finish(VisitorContext)</code></a> in the final round is reported with its originating element if
+it, and the beans it produces, follow from a single top level type, and without any if they follow from
+several.</p>
 
 <p>The definition is written with the beans of the current round, see
 <a href="../../../inject/visitor/TypeElementVisitor.html#finishRound(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishRound(VisitorContext)</code></a>. To register a bean once every round is over, for what

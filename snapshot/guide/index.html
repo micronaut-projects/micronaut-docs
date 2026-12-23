@@ -60264,7 +60264,7 @@ event-loop-group = "other"</code></pre>
 
 
 <div class="paragraph">
-<p>An HTTP client can connect to its targets through a forward proxy. Set <code>proxy-type</code> to <code>http</code> for an HTTP proxy, which the client asks to open a tunnel to the target with a <code>CONNECT</code> request, or to <code>socks</code> for a SOCKS5 proxy, and set <code>proxy-address</code> to the host and port of the proxy:</p>
+<p>An HTTP client can connect to its targets through a forward proxy. Set <code>proxy-type</code> to <code>http</code> for an HTTP proxy, which the client asks to open a tunnel to the target with a <code>CONNECT</code> request (or forwards its requests to, see below), or to <code>socks</code> for a SOCKS5 proxy, and set <code>proxy-address</code> to the host and port of the proxy:</p>
 </div>
 <div class="openblock">
 <div class="title">Connecting through an HTTP proxy</div>
@@ -60349,12 +60349,97 @@ proxy-password = "secret"</code></pre>
 <p>The username and password are optional. Instead of a fixed proxy, a <code>java.net.ProxySelector</code> can be set programmatically with <code>HttpClientConfiguration.setProxySelector</code>, to pick the proxy for each target.</p>
 </div>
 <div class="sect2">
-<h3 id="_https_proxies">HTTPS Proxies</h3>
+<h3 id="_forwarding_requests_to_the_proxy">Forwarding Requests to the Proxy</h3>
 <div class="paragraph">
-<p>By default the client connects to an HTTP proxy in plaintext. The <code>CONNECT</code> request, including the <code>Proxy-Authorization</code> credentials, and the bytes of a plaintext <code>http</code> target can then be read on the network between the client and the proxy.</p>
+<p>By default the client asks an HTTP proxy to open a tunnel to the target with <code>CONNECT</code>, and sends its requests through the tunnel as to the target itself, so the proxy only relays bytes. Some proxies need to read the requests instead, for example to inspect or sign them. Set <code>proxy-mode</code> to <code>forward</code> to send each request to the proxy with the absolute URI of the target as the request target, as curl and most other HTTP clients do for <code>http</code> targets:</p>
+</div>
+<div class="openblock">
+<div class="title">Forwarding requests to an HTTP proxy</div>
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.http.client.proxy-type=http
+micronaut.http.client.proxy-address=proxy.example.com:3128
+micronaut.http.client.proxy-mode=forward</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  http:
+    client:
+      proxy-type: http
+      proxy-address: proxy.example.com:3128
+      proxy-mode: forward</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+proxy-type = "http"
+proxy-address = "proxy.example.com:3128"
+proxy-mode = "forward"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  http {
+    client {
+      proxyType = "http"
+      proxyAddress = "proxy.example.com:3128"
+      proxyMode = "forward"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    http {
+      client {
+        proxy-type = "http"
+        proxy-address = "proxy.example.com:3128"
+        proxy-mode = "forward"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "http": {
+      "client": {
+        "proxy-type": "http",
+        "proxy-address": "proxy.example.com:3128",
+        "proxy-mode": "forward"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 <div class="paragraph">
-<p>To connect to the proxy over TLS, configure <code>proxy-ssl</code>. The client then makes a TLS connection to the proxy first, and sends the <code>CONNECT</code> request inside it. A request to an <code>https</code> target is encrypted twice: once to the proxy, and once end to end inside the tunnel.</p>
+<p>A <code>GET <a href="http://example.com/path" class="bare">http://example.com/path</a></code> request then goes to the proxy as <code>GET <a href="http://example.com/path" class="bare">http://example.com/path</a> HTTP/1.1</code>. The proxy routes the request by that URI, and replaces a <code>Host</code> header that names another authority, such as one the caller set explicitly or that <code>ProxyHttpClient</code> retained. When a username and password are configured, the client adds the <code>Proxy-Authorization</code> header to every request except <code>TRACE</code>. Unless the client connects to the proxy over TLS (see below), the credentials can be read on the network with every request, and they appear in the wire log of the client when <code>log-level</code> is set. Responses of the proxy itself, such as <code>407 Proxy Authentication Required</code>, are returned like those of the target.</p>
+</div>
+<div class="paragraph">
+<p>The forward mode only supports <code>http</code> requests over HTTP/1.1. A request to an <code>https</code> target, a <code>ws</code> or <code>wss</code> websocket, a request that asks to switch protocols with an <code>Upgrade</code> header, or an <code>http</code> request over HTTP/2 without TLS (a <code>plaintext-mode</code> other than <code>http_1</code>, or an <code>http-version</code> of <code>2.0</code>) fails when it would go through an HTTP proxy in the forward mode. Use a client in the default <code>tunnel</code> mode for those. Targets that a <code>ProxySelector</code> connects to directly or through a SOCKS proxy are not affected. The forward mode is available in the Netty HTTP client.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_https_proxies">HTTPS Proxies</h3>
+<div class="paragraph">
+<p>By default the client connects to an HTTP proxy in plaintext. The <code>CONNECT</code> request, or in the forward mode every request, including the <code>Proxy-Authorization</code> credentials, and the bytes of a plaintext <code>http</code> target can then be read on the network between the client and the proxy.</p>
+</div>
+<div class="paragraph">
+<p>To connect to the proxy over TLS, configure <code>proxy-ssl</code>. The client then makes a TLS connection to the proxy first, and sends the <code>CONNECT</code> request, or in the forward mode the requests, inside it. A request to an <code>https</code> target is encrypted twice: once to the proxy, and once end to end inside the tunnel.</p>
 </div>
 <div class="openblock">
 <div class="title">Connecting to the HTTP proxy over TLS</div>
@@ -60467,7 +60552,7 @@ type = "PKCS12"</code></pre>
 <p>A service can have its own proxy settings, including <code>proxy-ssl</code>, under <code>micronaut.http.services.&lt;id&gt;</code>. A service that does not configure <code>proxy-ssl</code> uses the one of the default client.</p>
 </div>
 <div class="paragraph">
-<p>Inside the tunnel, the client negotiates the HTTP version with the target as it does without a proxy: with ALPN for an <code>https</code> target, and with <code>plaintext-mode</code> (including <code>h2c</code>) for an <code>http</code> target.</p>
+<p>Inside the tunnel, the client negotiates the HTTP version with the target as it does without a proxy: with ALPN for an <code>https</code> target, and with <code>plaintext-mode</code> (including <code>h2c</code>) for an <code>http</code> target. In the forward mode, the client always uses HTTP/1.1 to the proxy.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -65030,8 +65115,9 @@ may time out, but the connection that was created for it will still enter the po
 </div>
 <div class="paragraph">
 <p>Once a connection is in the pool, there are multiple ways it may terminate and exit the pool. During a request, the
-connection may see a read timeout configured by <code>read-timeout</code>. When the connection is idle (no request), a similar
-read timeout can be configured by <code>connection-pool-idle-timeout</code>. A fixed maximum connection lifetime may be configured
+connection may see a read timeout configured by <code>read-timeout</code>. When the connection is idle (no request), it is
+closed after <code>connection-pool-idle-timeout</code>, which defaults to 60 seconds. This timeout counts from the end of the last
+request, and data that is exchanged between requests, such as HTTP/2 pings, does not reset it. A value of zero disables it. A fixed maximum connection lifetime may be configured
 using <code>connect-ttl</code>, after which the connection will wind down (no new request will be sent and the connection will
 terminate after all requests are done). Certain HTTP errors may also lead to a connection shutdown for safety.</p>
 </div>
@@ -85943,7 +86029,7 @@ Since this documentation covers the internal workings of Micronaut, many APIs re
 <p>Each <a href="../api/io/micronaut/inject/visitor/TypeElementVisitor.html">TypeElementVisitor</a> implementation can override one or more of the <code>visit*</code> methods which receive an instance of <a href="../api/io/micronaut/inject/ast/Element.html">Element</a>.</p>
 </div>
 <div class="paragraph">
-<p>A compilation visits its classes in rounds: the classes of the compilation form the first round, and the classes generated as source during a round, by a visitor or another annotation processor, form the next one. A visitor can override <code>finishRound</code> to act once the classes of a round are visited, and <code>finishCompilation</code> to act once every round is over, for instance to register with <code>VisitorContext.registerBean</code> the beans that follow from every class of the compilation. The beans registered from either method are written under javac, KSP, Groovy and Python. An incremental build visits the changed classes only, so a visitor overriding <code>finishCompilation</code> has to return <code>true</code> from <code>aggregatesCompilation</code>, and what is written from <code>finishCompilation</code> is written as following from the whole compilation. Under javac, the annotation processor running such a visitor declares itself to Gradle as an aggregating processor of every class before any class is processed, so that Gradle processes every class of the previous compilation again whenever a source changes, even if the previous compilation wrote nothing; the files written as a result of <code>finishCompilation</code> are passed to Gradle without originating element. Under KSP they are aggregating outputs of their originating files, which KSP processes again whenever a source changes, once such an output exists: KSP cannot declare a processor aggregating up front.</p>
+<p>A compilation visits its classes in rounds: the classes of the compilation form the first round, and the classes generated as source during a round, by a visitor or another annotation processor, form the next one. A visitor can override <code>finishRound</code> to act once the classes of a round are visited, and <code>finishCompilation</code> to act once every round is over, for instance to register with <code>VisitorContext.registerBean</code> the beans that follow from every class of the compilation. The beans registered from either method are written under javac, KSP, Groovy and Python. An incremental build visits the changed classes only, so a visitor aggregating the classes of the compilation in <code>finishCompilation</code> has to return <code>true</code> from <code>aggregatesCompilation</code>, and what is written from <code>finishCompilation</code> is written as following from the whole compilation. Under javac, the annotation processor running such a visitor declares itself to Gradle as an aggregating processor of every class before any class is processed, so that Gradle processes every class of the previous compilation again whenever a source changes, even if the previous compilation wrote nothing; the files written as a result of <code>finishCompilation</code> are passed to Gradle without originating element. Under KSP they are aggregating outputs of their originating files, which KSP processes again whenever a source changes, once such an output exists: KSP cannot declare a processor aggregating up front.</p>
 </div>
 <div class="paragraph">
 <p>The <a href="../api/io/micronaut/inject/ast/package-summary.html">Element API</a> provides a language-neutral abstraction over the AST and computation of the <a href="../api/io/micronaut/core/annotation/AnnotationMetadata.html">AnnotationMetadata</a> for a given element (class, method, field etc).</p>
@@ -87658,6 +87744,15 @@ repositories {
 
 <div class="paragraph">
 <p>This section documents breaking changes between Micronaut versions</p>
+</div>
+<div class="sect2">
+<h3 id="_the_netty_http_client_closes_idle_pooled_connections_after_60_seconds_5_3_4">The Netty HTTP client closes idle pooled connections after 60 seconds (5.3.4)</h3>
+<div class="paragraph">
+<p><code>micronaut.http.client.connection-pool-idle-timeout</code> now defaults to 60 seconds. Previously there was no default, and an idle connection stayed in the pool until the server closed it. Set it to <code>0s</code> to restore that. The constant <code>HttpClientConfiguration.DEFAULT_CONNECTION_POOL_IDLE_TIMEOUT_SECONDS</code> changes from 0 to 60.</p>
+</div>
+<div class="paragraph">
+<p>The timeout now counts from the end of the last request on the connection. It used to count from the last data received, so an HTTP/2 <code>ping-interval</code> could keep an idle connection in the pool. To keep idle connections for longer, increase <code>connection-pool-idle-timeout</code> instead. The timeout is also no longer implemented by an <code>idle-state</code> handler in the pipeline of the connection.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_the_ssl_block_of_an_http_service_inherits_from_the_default_client_5_3_4">The <code>ssl</code> block of an HTTP service inherits from the default client (5.3.4)</h3>

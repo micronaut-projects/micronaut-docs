@@ -178,7 +178,7 @@ class <a href="#GENERATED">"registerbean.GeneratedLater"</a>, which the next rou
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#aggregatesCompilation()" class="member-name-link">aggregatesCompilation</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether the visitor aggregates the classes of the whole compilation in
-<a href="../TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a>, which a visitor implementing that method has to declare.</div>
+<a href="../TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a>, which a visitor aggregating them there has to declare.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#finish(io.micronaut.inject.visitor.VisitorContext)" class="member-name-link">finish</a><wbr>(<a href="../VisitorContext.html" title="interface in io.micronaut.inject.visitor">VisitorContext</a>&nbsp;context)</code></div>
@@ -362,7 +362,7 @@ class <a href="#GENERATED">"registerbean.GeneratedLater"</a>, which the next rou
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">aggregatesCompilation</span>()</div>
 <div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="../TypeElementVisitor.html#aggregatesCompilation()">TypeElementVisitor</a></code></span></div>
 <div class="block">Whether the visitor aggregates the classes of the whole compilation in
-<a href="../TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a>, which a visitor implementing that method has to declare.
+<a href="../TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a>, which a visitor aggregating them there has to declare.
 
 <p>It is read before any class is visited, independently of <a href="../TypeElementVisitor.html#getVisitorKind()"><code>TypeElementVisitor.getVisitorKind()</code></a>: the visitor stays
 isolating for what it writes for each class it visits, and can still add beans. Under javac, the annotation
@@ -456,7 +456,15 @@ javac, it is called at the end of every annotation processing round, after <a hr
 the final round included. Prefer <a href="../TypeElementVisitor.html#finishRound(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishRound(VisitorContext)</code></a> for work that has to be done once the
 classes of a round are visited, and <a href="../TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a> for work that has to be done once
 every round is over: under KSP the elements of the rounds are invalid by the time this method is called, and
-no bean can be registered from it.</p></div>
+no bean can be registered from it.</p>
+
+<p>Under javac, a bean registered here with
+<a href="../VisitorContext.html#registerBean(io.micronaut.inject.ast.ClassElement,io.micronaut.inject.ast.Element...)"><code>VisitorContext.registerBean(ClassElement, io.micronaut.inject.ast.Element...)</code></a> follows from its
+originating elements alone, in the final round too, unlike one registered from
+<a href="../TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a>, which follows from the whole compilation. The final round is the
+one in which <a href="../TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a> was called before this method. A bean that depends on
+what the rounds wrote, but follows from a single class, can be registered here in the final round, and keeps
+the incremental annotation processing of Gradle enabled.</p></div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../TypeElementVisitor.html#finish(io.micronaut.inject.visitor.VisitorContext)">finish</a></code>&nbsp;in interface&nbsp;<code><a href="../TypeElementVisitor.html" title="interface in io.micronaut.inject.visitor">TypeElementVisitor</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></dd>
@@ -481,8 +489,12 @@ visited, adding the beans that follow from it, and validating the result. A bean
 <a href="../VisitorContext.html#registerBean(io.micronaut.inject.ast.ClassElement,io.micronaut.inject.ast.Element...)"><code>VisitorContext.registerBean(ClassElement, io.micronaut.inject.ast.Element...)</code></a> is written by every
 compiler, javac, KSP, Groovy and Python. A source generated here is not visited anymore.</p>
 
-<p>A visitor that implements this method has to return <code>true</code> from <a href="../TypeElementVisitor.html#aggregatesCompilation()"><code>TypeElementVisitor.aggregatesCompilation()</code></a>, so
-that the build knows before the compilation starts that the visitor has to see every class again whenever a
+<p>A visitor that only learns here that every round is over, for work that follows from a single class, does
+that work under javac in the call of <a href="../TypeElementVisitor.html#finish(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finish(VisitorContext)</code></a> that follows, and does not aggregate the
+compilation.</p>
+
+<p>Any other visitor that implements this method has to return <code>true</code> from <a href="../TypeElementVisitor.html#aggregatesCompilation()"><code>TypeElementVisitor.aggregatesCompilation()</code></a>,
+so that the build knows before the compilation starts that the visitor has to see every class again whenever a
 class is changed, added or removed: an incremental compilation otherwise compiles the changed sources only, so
 the visitors would see only them, here as in every other method, and a visitor that writes nothing for the
 classes it saw would not be given the others in the next compilation. Everything written as a result of this

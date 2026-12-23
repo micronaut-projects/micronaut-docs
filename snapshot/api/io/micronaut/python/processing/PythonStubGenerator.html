@@ -903,7 +903,15 @@ javac, it is called at the end of every annotation processing round, after <a hr
 the final round included. Prefer <a href="../../inject/visitor/TypeElementVisitor.html#finishRound(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishRound(VisitorContext)</code></a> for work that has to be done once the
 classes of a round are visited, and <a href="../../inject/visitor/TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a> for work that has to be done once
 every round is over: under KSP the elements of the rounds are invalid by the time this method is called, and
-no bean can be registered from it.</p></div>
+no bean can be registered from it.</p>
+
+<p>Under javac, a bean registered here with
+<a href="../../inject/visitor/VisitorContext.html#registerBean(io.micronaut.inject.ast.ClassElement,io.micronaut.inject.ast.Element...)"><code>VisitorContext.registerBean(ClassElement, io.micronaut.inject.ast.Element...)</code></a> follows from its
+originating elements alone, in the final round too, unlike one registered from
+<a href="../../inject/visitor/TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a>, which follows from the whole compilation. The final round is the
+one in which <a href="../../inject/visitor/TypeElementVisitor.html#finishCompilation(io.micronaut.inject.visitor.VisitorContext)"><code>TypeElementVisitor.finishCompilation(VisitorContext)</code></a> was called before this method. A bean that depends on
+what the rounds wrote, but follows from a single class, can be registered here in the final round, and keeps
+the incremental annotation processing of Gradle enabled.</p></div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../inject/visitor/TypeElementVisitor.html#finish(io.micronaut.inject.visitor.VisitorContext)">finish</a></code>&nbsp;in interface&nbsp;<code><a href="../../inject/visitor/TypeElementVisitor.html" title="interface in io.micronaut.inject.visitor">TypeElementVisitor</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></dd>
