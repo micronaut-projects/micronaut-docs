@@ -35236,6 +35236,18 @@ To serve static resources with the settings of a route, e.g. filters, conditions
 </tr>
 </table>
 </div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+The directory of a <code>file:</code> path and everything under it must only be writable by trusted users. Symbolic links that lead outside the directory are refused when a file is looked up, but this does not protect against someone who changes its content while the server is running.
+</td>
+</tr>
+</table>
+</div>
 <div class="sect2">
 <h3 id="_request_paths">Request Paths</h3>
 <div class="paragraph">
@@ -47967,7 +47979,7 @@ routes.GET("/site").resources(StaticResources.fileSystem(siteDirectory)) // <b c
 </tr>
 <tr>
 <td><i class="conum" data-value="5"></i><b>5</b></td>
-<td><code>StaticResources.fileSystem(directory)</code> serves files from a directory without following symbolic links outside it.</td>
+<td><code>StaticResources.fileSystem(directory)</code> serves files from a directory. The directory and everything under it must only be writable by trusted users. Symbolic links that lead outside the directory are refused when a file is looked up, but this does not protect against someone who changes its content while the server is running.</td>
 </tr>
 </table>
 </div>
@@ -68544,14 +68556,14 @@ urls = ["http://foo1", "http://foo2"]</code></pre>
 <div class="paragraph">
 <p>You can then inject a client with <code>@Client("foo")</code>, and it will use the above configuration to load balance between the two configured servers.</p>
 </div>
-<div class="admonitionblock important">
+<div class="admonitionblock note">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-important" title="Important"></i>
+<i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-When using <code>@Client</code> with service discovery, the service id must be specified in the annotation in kebab-case. The configuration in the example above however can be in camel case.
+Service ids are in kebab-case. A service id in another form, such as <code>@Client("fooBar")</code>, is converted to kebab-case, so it selects both the URLs and the other settings of the service <code>foo-bar</code>. The exception is an <code>HttpClientConfiguration</code> bean that you name <code>fooBar</code> yourself: its settings are used instead of those of the service. The configuration in the example above can be in camel case too.
 </td>
 </tr>
 </table>
