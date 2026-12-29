@@ -861,7 +861,9 @@
         
         <div class="toc-item" style="margin-left:20px" id="toc-item-coroutineTracingContextPropagation"><a href="#coroutineTracingContextPropagation"><strong>17.4.10</strong><span>Coroutine Tracing Context Propagation</span></a></div>
         
-        <div class="toc-item" style="margin-left:20px" id="toc-item-kotlinContextPropagation"><a href="#kotlinContextPropagation"><strong>17.4.11</strong><span>Reactive Context Propagation</span></a></div>
+        <div class="toc-item" style="margin-left:20px" id="toc-item-coroutineBuilderContextPropagation"><a href="#coroutineBuilderContextPropagation"><strong>17.4.11</strong><span>Request Context in Coroutine Builders</span></a></div>
+        
+        <div class="toc-item" style="margin-left:20px" id="toc-item-kotlinContextPropagation"><a href="#kotlinContextPropagation"><strong>17.4.12</strong><span>Reactive Context Propagation</span></a></div>
         
         <div class="toc-item" style="margin-left:10px" id="toc-item-scala"><a href="#scala"><strong>17.5</strong><span>Micronaut for Scala</span></a></div>
         
@@ -88206,7 +88208,113 @@ class SimpleController(
 </div>
 </div>
 
-<h2 id="kotlinContextPropagation"><a class="anchor" href="#kotlinContextPropagation"></a>17.4.11 Reactive Context Propagation</h2>
+<h2 id="coroutineBuilderContextPropagation"><a class="anchor" href="#coroutineBuilderContextPropagation"></a>17.4.11 Request Context in Coroutine Builders</h2>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/languageSupport/kotlin/coroutineBuilderContextPropagation.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="paragraph">
+<p>In a <code>suspend</code> controller method the current request, and everything else in the <a href="../api/io/micronaut/core/propagation/PropagatedContext.html">PropagatedContext</a>, follows the coroutine and its children across suspensions and dispatchers. You don&#8217;t have to do anything.</p>
+</div>
+<div class="paragraph">
+<p>A regular function that starts a coroutine itself, with a builder such as <code>runBlocking</code> or <code>mono</code>, is different. Kotlin starts that coroutine without the propagated context, so <code>ServerRequestContext.currentRequest()</code> is empty as soon as the code runs on another thread, for example in <code>async(Dispatchers.IO)</code> or in a <code>mono</code> block.</p>
+</div>
+<div class="paragraph">
+<p>If you can&#8217;t make the function a <code>suspend</code> function, pass the propagated context to the builder with <a href="../api/io/micronaut/core/async/propagation/KotlinCoroutinePropagation.html">KotlinCoroutinePropagation</a>:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Passing the propagated context to coroutine builders</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">import io.micronaut.core.async.propagation.KotlinCoroutinePropagation
+import io.micronaut.core.async.propagation.ReactorPropagation
+import io.micronaut.core.propagation.PropagatedContext
+import io.micronaut.http.annotation.Controller
+import io.micronaut.http.annotation.Get
+import io.micronaut.http.context.ServerRequestContext
+import io.micronaut.scheduling.TaskExecutors
+import io.micronaut.scheduling.annotation.ExecuteOn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.reactor.mono
+import kotlinx.coroutines.runBlocking
+import reactor.core.publisher.Mono
+import kotlin.concurrent.thread
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
+
+@Controller("/coroutine-builders")
+class CoroutineBuilderController {
+
+    @Get("/run-blocking")
+    @ExecuteOn(TaskExecutors.BLOCKING)
+    fun blocking(): String = runBlocking(currentContext()) { // <b class="conum">(1)</b>
+        val first = async(Dispatchers.IO) { requestPath() } // <b class="conum">(2)</b>
+        val second = async(Dispatchers.IO) { requestPath() }
+        first.await() + "|" + second.await()
+    }
+
+    @Get("/mono")
+    fun reactive(): Mono&lt;String&gt; = mono(currentContext()) { requestPath() }
+
+    @Get("/mono-in-chain")
+    fun reactiveChain(): Mono&lt;String&gt; = loadPrefix().flatMap { prefix -&gt;
+        Mono.deferContextual { view -&gt;
+            val propagated = ReactorPropagation.findPropagatedContext(view) // <b class="conum">(3)</b>
+                .orElseGet(PropagatedContext::getOrEmpty)
+            mono(KotlinCoroutinePropagation.addPropagatedContext(EmptyCoroutineContext, propagated)) {
+                prefix + requestPath()
+            }
+        }
+    }
+
+    // Emits on a thread that has no propagated context, as a third-party client can
+    private fun loadPrefix(): Mono&lt;String&gt; = Mono.create { sink -&gt; thread { sink.success("path: ") } }
+
+    private fun currentContext(): CoroutineContext =
+        KotlinCoroutinePropagation.addPropagatedContext(EmptyCoroutineContext, PropagatedContext.getOrEmpty())
+
+    private suspend fun requestPath(): String {
+        delay(10)
+        return ServerRequestContext.currentRequest&lt;Any&gt;().map { it.path }.orElse("no request")
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The context is read before the coroutine starts, while the function still runs on the request&#8217;s thread.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Child coroutines inherit the context, on any dispatcher.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>The operators of a reactive chain can run on another thread, so read the context from Reactor&#8217;s context there.</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A builder that is called on a scope of its own, such as <code>GlobalScope.launch</code> or <code>CoroutineScope(Dispatchers.IO).launch</code>, doesn&#8217;t inherit the context either. Pass it in the same way.
+</td>
+</tr>
+</table>
+</div>
+
+<h2 id="kotlinContextPropagation"><a class="anchor" href="#kotlinContextPropagation"></a>17.4.12 Reactive Context Propagation</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/languageSupport/kotlin/kotlinContextPropagation.adoc"'>
