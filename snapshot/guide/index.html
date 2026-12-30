@@ -66515,8 +66515,7 @@ The HTTP/2 standard forbids the use of certain less secure TLS cipher suites for
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.http.services.foo.urls[0]=http://foo1
 micronaut.http.services.foo.urls[1]=http://foo2
 micronaut.http.services.foo.pool.max-concurrent-http1-connections=50
-micronaut.http.services.foo.pool.enabled=true
-micronaut.http.services.foo.pool.max-connections=50</code></pre>
+micronaut.http.services.foo.pool.enabled=true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66530,8 +66529,7 @@ micronaut.http.services.foo.pool.max-connections=50</code></pre>
           - http://foo2
         pool:
           max-concurrent-http1-connections: 50
-          enabled: true
-          max-connections: 50</code></pre>
+          enabled: true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66541,8 +66539,7 @@ urls = ["http://foo1", "http://foo2"]
 
 [micronaut.http.services.foo.pool]
 max-concurrent-http1-connections = 50
-enabled = true
-max-connections = 50</code></pre>
+enabled = true</code></pre>
 </div>
 </div>
 <div class="listingblock multi-language-sample">
@@ -66555,7 +66552,6 @@ max-connections = 50</code></pre>
         pool {
           maxConcurrentHttp1Connections = 50
           enabled = true
-          maxConnections = 50
         }
       }
     }
@@ -66574,7 +66570,6 @@ max-connections = 50</code></pre>
           pool {
             max-concurrent-http1-connections = 50
             enabled = true
-            max-connections = 50
           }
         }
       }
@@ -66593,8 +66588,7 @@ max-connections = 50</code></pre>
           "urls": ["http://foo1", "http://foo2"],
           "pool": {
             "max-concurrent-http1-connections": 50,
-            "enabled": true,
-            "max-connections": 50
+            "enabled": true
           }
         }
       }
@@ -66608,13 +66602,10 @@ max-connections = 50</code></pre>
 <div class="ulist">
 <ul>
 <li>
-<p>Limit maximum concurrent HTTP/1.1 connections</p>
+<p><code>max-concurrent-http1-connections</code> limits the maximum concurrent HTTP/1.1 connections of this client to 50 per upstream authority (host and port).</p>
 </li>
 <li>
-<p><code>max-concurrent-http1-connections</code> limits the maximum concurrent HTTP/1.1 connections to 50.</p>
-</li>
-<li>
-<p><code>pool</code> enables the pool and sets the maximum number of connections for it</p>
+<p><code>enabled</code> enables the reuse of connections, which is the default.</p>
 </li>
 </ul>
 </div>
@@ -72395,6 +72386,10 @@ default).</p>
 <p>There will be at most as many pending connections as there are pending requests.</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>These limits also apply to requests sent with the <a href="../api/io/micronaut/http/client/ProxyHttpClient.html">ProxyHttpClient</a>. A proxied response occupies its
+HTTP/1.1 connection until its body has been received completely or is closed.</p>
 </div>
 <div class="paragraph">
 <p>The HTTP version is determined by any existing connections in the pool. If the pool is empty, both limits apply, so by
