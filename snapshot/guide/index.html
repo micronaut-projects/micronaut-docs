@@ -73651,7 +73651,51 @@ runtime = [
 </p>
 </div>
 <div class="paragraph">
+<p>The integration is part of the <code>micronaut-reactor</code> module, so that module has to be on the classpath too:</p>
+</div>
+<div class="paragraph">
+<p>        <div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="gradle">implementation(<span class="hljs-string">"io.micronaut.reactor:micronaut-reactor")</span></code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="maven">&lt;dependency&gt;
+    &lt;groupId&gt;io.micronaut.reactor&lt;/groupId&gt;
+    &lt;artifactId&gt;micronaut-reactor&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="pyronaut">[tool.pyronaut.dependencies]
+runtime = [
+    <span class="hljs-string">"io.micronaut.reactor:micronaut-reactor"</span>,
+]</code></pre>
+</div>
+</div>
+</p>
+</div>
+<div class="paragraph">
 <p>After that, all the thread-local propagated elements can restore their thread-local value.</p>
+</div>
+<div class="paragraph">
+<p>This matters whenever a reactive chain continues on a thread that Micronaut Framework doesn&#8217;t manage. For example, when the future passed to <code>Mono.fromFuture(future)</code> isn&#8217;t complete yet, the following operators run on the thread that completes it, which can belong to a third-party library. If that thread has no request context, <code>ServerRequestContext.currentRequest()</code> is empty in those operators. With Micrometer Context Propagation, the request is available.</p>
+</div>
+<div class="paragraph">
+<p>Without the dependency, read the request from Reactor&#8217;s context, which holds it regardless of the thread:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Mono.fromFuture(future)
+    .flatMap(value -&gt; Mono.deferContextual(contextView -&gt; {
+        HttpRequest&lt;?&gt; request = ServerRequestContext.currentRequest(contextView).orElseThrow();
+        return Mono.just(value + request.getPath());
+    }));</code></pre>
+</div>
 </div>
 <div class="admonitionblock note">
 <table>
