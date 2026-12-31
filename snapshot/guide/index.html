@@ -47929,15 +47929,37 @@ call in the <code>grpc-status</code> response trailer.</p>
 <p>The trailers travel with the body. <a href="../api/io/micronaut/http/body/ByteBody.html">ByteBody</a><code>.trailers()</code> returns a <code>CompletionStage</code> that
 completes once the body has ended, with empty headers if the message carried no trailers. It is not a primary
 operation, so it can be called before the body is claimed, and the bodies returned by <code>split()</code> and <code>move()</code> share it.
-Buffering the body with <code>buffer()</code> does not keep the trailers, so read <code>trailers()</code> first when they are needed:</p>
+The body that <code>buffer()</code> completes with keeps the trailers: it completes once the trailers have arrived, so its
+<code>trailers()</code> stage is already complete. A route can also read the trailers of its request with
+<a href="../api/io/micronaut/http/ServerHttpRequest.html">ServerHttpRequest</a><code>.trailers()</code>, for example once a <code>@Body</code> argument has been bound:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">CompletionStage&lt;HttpHeaders&gt; trailers = request.byteBody().trailers();
-return Mono.fromFuture(request.byteBody().buffer())
-    .flatMap(body -&gt; Mono.fromFuture(trailers.toCompletableFuture())
-        .map(t -&gt; body.toString(StandardCharsets.UTF_8) + " " + t.get("x-checksum")));</code></pre>
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">return Mono.fromFuture(request.byteBody().buffer())
+    .map(body -&gt; {
+        try (body) {
+            HttpHeaders trailers = body.trailers().toCompletableFuture().join(); // complete: the body is buffered
+            return body.toString(StandardCharsets.UTF_8) + " " + trailers.get("x-checksum");
+        }
+    });</code></pre>
 </div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Post("/checksum")
+CompletionStage&lt;String&gt; checksum(ServerHttpRequest&lt;?&gt; request, @Body String body) {
+    // the body is bound, so its trailers have arrived
+    return request.trailers().thenApply(trailers -&gt; body + " " + trailers.get("x-checksum"));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The stage of a body that is never read may never complete, so read the body, or a <code>split()</code> of it, before waiting for
+its trailers.</p>
+</div>
+<div class="paragraph">
+<p>A buffered body is sent on with its trailers: a route that responds with the buffered request body, or a relay that
+buffers the request before it forwards it with the raw HTTP client, sends the trailers after the bytes.</p>
 </div>
 <div class="paragraph">
 <p>To send trailers, create the body with <a href="../api/io/micronaut/http/body/ByteBodyFactory.html">ByteBodyFactory</a><code>.withTrailers(body, trailers)</code>.
@@ -60094,7 +60116,7 @@ wish to use the default <code>fd: 3</code> recommended by systemd, you must use 
 </table>
 </div>
 <div class="sect2">
-<h3 id="_inetd_style_socket_activation">inetd-style socket activation</h3>
+<h3 id="inetdSocketActivation">inetd-style socket activation</h3>
 <div class="paragraph">
 <p>systemd also supports inetd-style socket activation. In that mode, instead of passing a listening socket fd
 (<code>ServerSocketChannel</code>), systemd will pass an already accepted fd (<code>SocketChannel</code>) representing an individual TCP
@@ -60209,6 +60231,180 @@ you must configure logback to log to <code>System.err</code> instead, and disabl
 </tr>
 </table>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="boundAddresses">Inspecting bound addresses</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This API is experimental and may change in a future release.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The <code>getBoundAddresses()</code> method of <a href="../api/io/micronaut/runtime/server/EmbeddedServer.html">EmbeddedServer</a> returns the address each listener of the server is actually bound to, including wildcard addresses, assigned random ports, Unix domain sockets and the UDP sockets of HTTP/3 (QUIC) listeners. Treat an empty set as unknown: a check that relies on these addresses should deny rather than allow.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The set is an immutable snapshot. Query it again after a restart, because a random port changes.</p>
+</li>
+<li>
+<p>The set is complete by the time a <code>ServerStartupEvent</code> is published, so a startup event listener can read it.</p>
+</li>
+<li>
+<p>The set is empty before the listeners are bound, while they are being bound or closed, after the server stops, and when any listener address cannot be determined. For example, a listener that uses <code>accepted-fd</code> (see <a href="#inetdSocketActivation">inetd-style socket activation</a>) serves a connection accepted by another socket, whose address is not known, even if the listener also binds a server socket.</p>
+</li>
+<li>
+<p>Listeners that share an address, such as an HTTPS and an HTTP/3 listener on the same host and port, appear once. Do not compare the size of the set with the number of listeners.</p>
+</li>
+<li>
+<p>The set covers only the server it is called on. Other servers of the application, such as ones built with a server factory, are not included.</p>
+</li>
+<li>
+<p>The set includes every listener of the server, also the management port (<code>endpoints.all.port</code>) and listeners that do not expose the default routes. It does not say which routes an address serves, so do not treat every address in it as equally safe to call.</p>
+</li>
+<li>
+<p>Compare addresses with <code>InetSocketAddress.getAddress()</code> and <code>getPort()</code>: <code>getHostName()</code> can perform a reverse DNS lookup. Unix domain socket paths, including abstract ones that start with a NUL character, reveal the file system layout, so sanitize them before logging or serializing them.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+An address in the set says where this server listens, not that every connection to that address reaches this server. An <code>InetSocketAddress</code> does not tell TCP from UDP: a QUIC listener reports the address of its UDP socket, so the same TCP port can belong to another process. A wildcard address (<code>0.0.0.0</code>, <code>::</code>) covers the loopback address of its own address family only (<code>::</code> covers IPv4 only on a dual-stack socket), and on some operating systems another process bound to a more specific address, or sharing the port with <code>SO_REUSEPORT</code>, receives the connections instead. The set can change between reading it and connecting. A loopback address does not mean the server is unreachable from other hosts either: a proxy, sidecar or tunnel on the same host can forward connections to it.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For example, to check that every listener of this server is bound to a loopback address:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Checking that a server listens on loopback addresses only</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import io.micronaut.runtime.server.EmbeddedServer;
+import jakarta.inject.Singleton;
+
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
+import java.util.Set;
+
+@Singleton
+public class LoopbackCheck {
+
+    public boolean isLoopbackOnly(EmbeddedServer server) {
+        Set&lt;SocketAddress&gt; addresses = server.getBoundAddresses();
+        return !addresses.isEmpty() // <b class="conum">(1)</b>
+            &amp;&amp; addresses.stream().allMatch(LoopbackCheck::isLoopback);
+    }
+
+    private static boolean isLoopback(SocketAddress address) {
+        return address instanceof InetSocketAddress inet // <b class="conum">(2)</b>
+            &amp;&amp; inet.getAddress() != null
+            &amp;&amp; inet.getAddress().isLoopbackAddress(); // <b class="conum">(3)</b>
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Checking that a server listens on loopback addresses only</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from jakarta.inject import Singleton
+from java.net import InetSocketAddress, SocketAddress
+from micronaut.runtime.server import EmbeddedServer
+
+@Singleton
+class LoopbackCheck:
+
+    def is_loopback_only(self, server: EmbeddedServer) -&gt; bool:
+        addresses = server.getBoundAddresses()
+        return not addresses.isEmpty() and all(  # <b class="conum">(1)</b>
+            self.is_loopback(address) for address in addresses
+        )
+
+    def is_loopback(self, address: SocketAddress) -&gt; bool:
+        return (
+            isinstance(address, InetSocketAddress)  # <b class="conum">(2)</b>
+            and address.getAddress() is not None
+            and address.getAddress().isLoopbackAddress()  # <b class="conum">(3)</b>
+        )</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Checking that a server listens on loopback addresses only</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">import io.micronaut.runtime.server.EmbeddedServer
+import jakarta.inject.Singleton
+import java.net.InetSocketAddress
+import java.net.SocketAddress
+
+@Singleton
+class LoopbackCheck {
+
+    fun isLoopbackOnly(server: EmbeddedServer): Boolean {
+        val addresses = server.boundAddresses
+        return addresses.isNotEmpty() &amp;&amp; // <b class="conum">(1)</b>
+            addresses.all { isLoopback(it) }
+    }
+
+    private fun isLoopback(address: SocketAddress): Boolean =
+        address is InetSocketAddress &amp;&amp; // <b class="conum">(2)</b>
+            address.address != null &amp;&amp;
+            address.address.isLoopbackAddress // <b class="conum">(3)</b>
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Checking that a server listens on loopback addresses only</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">import io.micronaut.runtime.server.EmbeddedServer
+import jakarta.inject.Singleton
+
+@Singleton
+class LoopbackCheck {
+
+    boolean isLoopbackOnly(EmbeddedServer server) {
+        Set&lt;SocketAddress&gt; addresses = server.boundAddresses
+        return !addresses.isEmpty() &amp;&amp; // <b class="conum">(1)</b>
+            addresses.every { isLoopback(it) }
+    }
+
+    private static boolean isLoopback(SocketAddress address) {
+        return address instanceof InetSocketAddress &amp;&amp; // <b class="conum">(2)</b>
+            address.address != null &amp;&amp;
+            address.address.isLoopbackAddress() // <b class="conum">(3)</b>
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Require a nonempty set first: an empty set means the addresses are not known.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>A Unix domain socket is not an IP socket address, so this check treats it as not loopback.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>A wildcard address (<code>0.0.0.0</code> or <code>::</code>) is not a loopback address.</td>
+</tr>
+</table>
 </div>
 </div>
 </div>

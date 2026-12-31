@@ -325,11 +325,14 @@ this body.
 <div class="block">Get the trailers of this body: the header fields that follow the last bytes of a chunked
 HTTP/1 message or of an HTTP/2 stream, e.g. <code>grpc-status</code>. The returned stage
 completes when the body has ended, with empty headers if the message carried no trailers,
-and fails when the body fails. A body that cannot carry trailers, such as a buffered body,
-returns a stage that is already complete with empty headers.
+and fails when the body fails. A body that cannot carry trailers, such as a body created
+from bytes in memory, returns a stage that is already complete with empty headers.
+<p>The stage only completes once the body has been read to its end: the trailers follow
+the last bytes, so the stage of a body that is never read may never complete. Read the body
+(or <a href="../ByteBody.html#buffer()"><code>ByteBody.buffer()</code></a> it) first, or <a href="../ByteBody.html#split()"><code>ByteBody.split()</code></a> it and read the split body.
 <p>The trailers are shared by the bodies returned from <a href="../ByteBody.html#split()"><code>ByteBody.split()</code></a> and
-<a href="../ByteBody.html#move()"><code>ByteBody.move()</code></a>, and they are lost when the body is buffered with <a href="../ByteBody.html#buffer()"><code>ByteBody.buffer()</code></a>. A
-body created in code carries trailers when it is created with
+<a href="../ByteBody.html#move()"><code>ByteBody.move()</code></a>, and they are kept by the body that <a href="../ByteBody.html#buffer()"><code>ByteBody.buffer()</code></a> completes with, and
+by its splits. A body created in code carries trailers when it is created with
 <a href="../ByteBodyFactory.html#withTrailers(io.micronaut.http.body.CloseableByteBody,java.util.concurrent.CompletionStage)"><code>ByteBodyFactory.withTrailers(CloseableByteBody, CompletionStage)</code></a>.
 <p>This is <i>not</i> a primary operation and does not modify this <a href="../ByteBody.html" title="interface in io.micronaut.http.body"><code>ByteBody</code></a>.</div>
 <dl class="notes">
