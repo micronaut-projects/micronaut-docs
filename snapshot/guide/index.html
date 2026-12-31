@@ -1109,6 +1109,12 @@
 </div>
 </div>
 <div class="sect2">
+<h3 id="_strict_json_reads_in_micronaut_framework_5_3">Strict JSON Reads in Micronaut Framework 5.3</h3>
+<div class="paragraph">
+<p>Since Micronaut Framework 5.3.4, the experimental <code>JsonMapper.cloneWithReadOptions</code> creates a copy of a JSON mapper that reads untrusted documents strictly: it can limit the nesting depth, reject syntax extensions and values after the document, and disable implicit type conversions. Micronaut Jackson Databind supports it. Libraries that call it require Micronaut Core 5.3.4 or later. See <a href="#strictJsonReads">Strict Reads</a>.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_client_concurrency_limit_in_micronaut_framework_5_3">Client Concurrency Limit in Micronaut Framework 5.3</h3>
 <div class="paragraph">
 <p>HTTP clients can limit the requests they have in flight across all their connections and HTTP/2 streams with <code>max-concurrent-requests</code>, set for all clients under <code>micronaut.http.client</code>, per service under <code>micronaut.http.services.&lt;id&gt;</code>, or on the configuration of a programmatically created client: a request over the limit fails at once, before it is sent. The limit is off by default, and its state can be read through <code>LimiterState</code> for metrics. See <a href="#clientConcurrencyLimit">Limiting Concurrent Requests</a>.</p>
@@ -37329,6 +37335,109 @@ data class Greeting(@JsonProperty("message") val message: String)</code></pre>
 </div>
 <div class="paragraph">
 <p>You can inject a bean of type <code>JsonMapper</code> or manually instantiate one via <code>JsonMapper.createDefault()</code>.</p>
+</div>
+<div class="sect3">
+<h4 id="strictJsonReads">Strict Reads</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Strict read options are experimental and may change in a future minor release.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To read a document with stricter rules than the rest of the application, such as metadata sent by a client, create a copy of the injected <code>JsonMapper</code> with <code>cloneWithReadOptions(JsonReadOptions.strict(64))</code>.
+The copy rejects comments, trailing commas and extra values after the document.
+It limits nesting to 64 objects and arrays, counting the root container, and preserves any lower limit already in effect.
+It also disables implicit type conversions such as reading a number or a single-element array as a string, a number as a URI or an enum, or an empty string as a null object.
+Integers still convert to floating-point types, and date and time types keep their numeric timestamp formats, quoted or not.
+The original mapper keeps its settings.</p>
+</div>
+<div class="paragraph">
+<p>Creating the copy rebuilds the underlying mapper, so create it once, for example in a constructor, and reuse it for every read:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Singleton
+class ClientMetadataReader {
+    private final JsonMapper strictMapper;
+
+    ClientMetadataReader(JsonMapper mapper) {
+        this.strictMapper = mapper.cloneWithReadOptions(JsonReadOptions.strict(64));
+    }
+
+    Optional&lt;ClientMetadata&gt; read(byte[] json) {
+        try {
+            return Optional.ofNullable(strictMapper.readValue(json, Argument.of(ClientMetadata.class)));
+        } catch (IOException | RuntimeException e) {
+            // The input breaks a rule. Do not forward e.getMessage() to the client:
+            // it describes the implementation, not the document.
+            return Optional.empty();
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With Micronaut Jackson Databind, invalid syntax throws a <a href="../api/io/micronaut/json/JsonSyntaxException.html">JsonSyntaxException</a>, which is an <code>IOException</code>.
+Other rejections throw Jackson&#8217;s unchecked exceptions: a wrong value type or a value after the document throws a <code>MismatchedInputException</code>, and a document nested too deeply throws a <code>StreamConstraintsException</code>.</p>
+</div>
+<div class="paragraph">
+<p>To select the nesting limit, coercion mode, syntax and trailing token checks independently, start from <code>JsonReadOptions.DEFAULT</code>, which keeps every mapper setting, and enable only the checks you need, for example <code>JsonReadOptions.DEFAULT.withFailOnTrailingTokens(true)</code>.
+See <a href="../api/io/micronaut/json/JsonReadOptions.html">JsonReadOptions</a> for the available options.
+Call <code>cloneWithReadOptions</code> before <code>createSpecific</code> or <code>cloneWithViewClass</code>.</p>
+</div>
+<div class="paragraph">
+<p>Micronaut Jackson Databind supports these options with its standard JSON mapper and factory, and has been tested with the Jackson version that Micronaut manages, 3.3.
+Strict coercion relies on Jackson&#8217;s built-in deserializers, so the first copy with strict coercion checks once that the Jackson version in use rejects a set of conversions, and throws <code>UnsupportedOperationException</code> if it does not.
+Mappers that do not support the options throw <code>UnsupportedOperationException</code>; this currently includes Micronaut Serialization.
+Do not fall back to an unrestricted mapper to read untrusted input when the options are not supported: reject the input or fail instead.</p>
+</div>
+<div class="paragraph">
+<p>The options do not cover:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>values read from an existing JSON tree, which skip the syntax and nesting checks,</p>
+</li>
+<li>
+<p>batch reads, which do not check for values after the document,</p>
+</li>
+<li>
+<p>features changed after creating the copy, for example with <code>cloneWithFeatures</code>, which can relax the restrictions: with Micronaut Jackson Databind, the derived mapper also applies the mapper&#8217;s coercion rules for specific classes again,</p>
+</li>
+<li>
+<p>duplicate member names in an object: the last value wins,</p>
+</li>
+<li>
+<p>conversions that classes define themselves, through a custom deserializer or a constructor with a single argument,</p>
+</li>
+<li>
+<p>date and time types, which read their own array formats and with Micronaut Jackson Databind read an empty array as <code>null</code>,</p>
+</li>
+<li>
+<p><code>java.time.Month</code>, which reads month numbers such as <code>1</code> or <code>"1"</code> with Micronaut Jackson Databind,</p>
+</li>
+<li>
+<p>an empty string for a URI or a locale, which reads as an empty URI or the root locale,</p>
+</li>
+<li>
+<p>the encoding of the input: a byte order mark, UTF-16 and UTF-32 input, and escaped lone surrogates are accepted,</p>
+</li>
+<li>
+<p>stream limits other than the nesting depth, such as the maximum length of a string or a number, which stay those of the mapper,</p>
+</li>
+<li>
+<p><code>OptionalDouble</code> with Micronaut Jackson Databind, which still accepts a quoted <code>NaN</code> or infinity.</p>
+</li>
+</ul>
+</div>
 </div>
 
 <h2 id="bindingUsingReactiveFrameworks"><a class="anchor" href="#bindingUsingReactiveFrameworks"></a>6.17.4 Binding using Reactive Frameworks</h2>
