@@ -64,6 +64,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#serviceLimiter(io.micronaut.http.client.ServiceHttpClientConfiguration,io.micronaut.http.client.HttpClientConfiguration)" tabindex="0">serviceLimiter(ServiceHttpClientConfiguration, HttpClientConfiguration)</a></li>
 <li><a href="#carrier(java.lang.String,java.net.URI,java.lang.Runnable)" tabindex="0">carrier(String, URI, Runnable)</a></li>
 <li><a href="#giveBack(java.lang.Runnable)" tabindex="0">giveBack(Runnable)</a></li>
 <li><a href="#carry(io.micronaut.http.client.loadbalance.LoadBalancerSelection,java.net.URI,java.lang.Runnable)" tabindex="0">carry(LoadBalancerSelection, URI, Runnable)</a></li>
@@ -96,7 +97,7 @@ loadScripts(document, 'script');</script>
 balancer, or gives it back when the exchange is cancelled first.</div>
 <dl class="notes">
 <dt>Since:</dt>
-<dd>5.3.0</dd>
+<dd>5.3.4</dd>
 <dt>Author:</dt>
 <dd>Denis Stepanov</dd>
 </dl>
@@ -117,7 +118,7 @@ balancer, or gives it back when the exchange is cancelled first.</div>
 <div class="col-second even-row-color"><code><a href="#NO_CONCURRENCY_LIMIT" class="member-name-link">NO_CONCURRENCY_LIMIT</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">Request attribute that lets an exchange bypass the
-<a href="../ServiceHttpClientConfiguration.html#getMaxConcurrentRequests()"><code>concurrency limit</code></a>
+<a href="../HttpClientConfiguration.html#getMaxConcurrentRequests()"><code>concurrency limit</code></a>
 of its service, e.g.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
@@ -204,9 +205,16 @@ permit of its own, and the request is not marked for later exchanges, e.g.</div>
 <div class="block">Select a target with a permit: the permit is given back if the selection throws, and is
 then handed off to it, see <a href="#handOff(io.micronaut.core.execution.ExecutionFlow,java.lang.Runnable,java.util.function.Consumer)"><code>handOff(ExecutionFlow, Runnable, Consumer)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T&gt;&nbsp;<a href="../../../core/execution/ExecutionFlow.html" title="interface in io.micronaut.core.execution">ExecutionFlow</a><wbr>&lt;T&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#started(java.util.function.Supplier)" class="member-name-link">started</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="../../../core/execution/ExecutionFlow.html" title="interface in io.micronaut.core.execution">ExecutionFlow</a>&lt;T&gt;&gt;&nbsp;start)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable <a href="ClientConcurrencyLimiter.html" title="class in io.micronaut.http.client.limit">ClientConcurrencyLimiter</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#serviceLimiter(io.micronaut.http.client.ServiceHttpClientConfiguration,io.micronaut.http.client.HttpClientConfiguration)" class="member-name-link">serviceLimiter</a><wbr>(<a href="../ServiceHttpClientConfiguration.html" title="class in io.micronaut.http.client">ServiceHttpClientConfiguration</a>&nbsp;service,
+ <a href="../HttpClientConfiguration.html" title="class in io.micronaut.http.client">HttpClientConfiguration</a>&nbsp;configuration)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The limiter of a client of a service: that of the service, whatever the configuration the
+client was created with.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T&gt;&nbsp;<a href="../../../core/execution/ExecutionFlow.html" title="interface in io.micronaut.core.execution">ExecutionFlow</a><wbr>&lt;T&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#started(java.util.function.Supplier)" class="member-name-link">started</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="../../../core/execution/ExecutionFlow.html" title="interface in io.micronaut.core.execution">ExecutionFlow</a>&lt;T&gt;&gt;&nbsp;start)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -230,7 +238,7 @@ then handed off to it, see <a href="#handOff(io.micronaut.core.execution.Executi
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">NO_CONCURRENCY_LIMIT</span></div>
 <div class="block">Request attribute that lets an exchange bypass the
-<a href="../ServiceHttpClientConfiguration.html#getMaxConcurrentRequests()"><code>concurrency limit</code></a>
+<a href="../HttpClientConfiguration.html#getMaxConcurrentRequests()"><code>concurrency limit</code></a>
 of its service, e.g. the health check probes, which must not be rejected when the service
 is busy.</div>
 <dl class="notes">
@@ -269,6 +277,26 @@ is busy.</div>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="serviceLimiter(io.micronaut.http.client.ServiceHttpClientConfiguration,io.micronaut.http.client.HttpClientConfiguration)">
+<h3>serviceLimiter</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@Nullable <a href="ClientConcurrencyLimiter.html" title="class in io.micronaut.http.client.limit">ClientConcurrencyLimiter</a></span>&nbsp;<span class="element-name">serviceLimiter</span><wbr><span class="parameters">(<a href="../ServiceHttpClientConfiguration.html" title="class in io.micronaut.http.client">ServiceHttpClientConfiguration</a>&nbsp;service,
+ <a href="../HttpClientConfiguration.html" title="class in io.micronaut.http.client">HttpClientConfiguration</a>&nbsp;configuration)</span></div>
+<div class="block">The limiter of a client of a service: that of the service, whatever the configuration the
+client was created with. A service that disables its limit also disables that of the
+configuration, which is logged at INFO since a property or an environment variable then
+removes a limit that may have been set in code.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>service</code> - The configuration of the service of the client</dd>
+<dd><code>configuration</code> - The configuration the client was created with</dd>
+<dt>Returns:</dt>
+<dd>The limiter of the service, or <code>null</code> if its limit is disabled</dd>
+</dl>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="carrier(java.lang.String,java.net.URI,java.lang.Runnable)">
 <h3>carrier</h3>

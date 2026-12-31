@@ -1063,6 +1063,18 @@
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.concurrency-limit-used</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.concurrency-limiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/limit/ClientConcurrencyLimiter.html">ClientConcurrencyLimiter</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.connect-timeout</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -1160,6 +1172,12 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.max-chunk-size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.max-concurrent-requests</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -1389,6 +1407,18 @@
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.concurrency-limit-used</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.concurrency-limiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/limit/ClientConcurrencyLimiter.html">ClientConcurrencyLimiter</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The limiter, or {@code null} if there is no limit</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.connect-timeout</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sets the connect timeout.</p></td>
@@ -1500,6 +1530,23 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.max-chunk-size</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sets the maximum chunk size the client can handle. Default value (8192).</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.max-concurrent-requests</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the maximum number of requests in flight at once for the clients using this
+ configuration (experimental). A request over the limit fails immediately with a
+ ConcurrencyLimitExceededException, without waiting. 0 disables the limit. Services inherit
+ micronaut.http.client.max-concurrent-requests and count their requests separately. Once a
+ client uses the configuration, a change is ignored with a warning until a restart.
+ Default value (0).</p>
+<p class="tableblock"> &lt;p&gt;A different limit set after a client was created with this configuration, or after
+ {@link #getConcurrencyLimiter()} was called, does not apply: the clients hold the limiter.
+ It is logged and ignored rather than thrown, so that a configuration refresh that changes
+ the limit still refreshes the other configuration beans. In particular, a limit set on a
+ configuration whose clients were created without one is ignored: those clients stay
+ unlimited, and the change is logged as an error.&lt;/p&gt;</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -2314,6 +2361,12 @@
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.services.*.concurrency-limiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/limit/ClientConcurrencyLimiter.html">ClientConcurrencyLimiter</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The limiter, or {@code null} if there is no limit</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.services.*.connect-timeout</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sets the connect timeout.</p></td>
@@ -2467,7 +2520,18 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.services.*.max-concurrent-requests</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of exchanges in flight, or {@code 0} for no cap</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the maximum number of requests in flight at once for the clients using this
+ configuration (experimental). A request over the limit fails immediately with a
+ ConcurrencyLimitExceededException, without waiting. 0 disables the limit. Services inherit
+ micronaut.http.client.max-concurrent-requests and count their requests separately. Once a
+ client uses the configuration, a change is ignored with a warning until a restart.
+ Default value (0).</p>
+<p class="tableblock"> &lt;p&gt;A different limit set after a client was created with this configuration, or after
+ {@link #getConcurrencyLimiter()} was called, does not apply: the clients hold the limiter.
+ It is logged and ignored rather than thrown, so that a configuration refresh that changes
+ the limit still refreshes the other configuration beans. In particular, a limit set on a
+ configuration whose clients were created without one is ignored: those clients stay
+ unlimited, and the change is logged as an error.&lt;/p&gt;</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -3524,6 +3588,18 @@
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.concurrency-limit-used</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.concurrency-limiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/limit/ClientConcurrencyLimiter.html">ClientConcurrencyLimiter</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.connect-timeout</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -3621,6 +3697,12 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.max-chunk-size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.client.max-concurrent-requests</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -3868,6 +3950,12 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.services.*.concurrency-limit-used</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut.http.services.*.concurrency-limiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/limit/ClientConcurrencyLimiter.html">ClientConcurrencyLimiter</a></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
@@ -4221,10 +4309,334 @@
 <div style="page-break-after: always;"></div>
 </div>
 <div class="sect2">
+<h3 id="_micronaut_http_client_tck_config_properties">Micronaut Http Client Tck Config Properties</h3>
+<a id="io.micronaut.http.client.tck.tests.ConcurrencyLimitTest$CustomClientConfiguration" href="#io.micronaut.http.client.tck.tests.ConcurrencyLimitTest$CustomClientConfiguration">&#128279;</a>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 48. Configuration Properties for <a href="../api/io/micronaut/http/client/tck/tests/ConcurrencyLimitTest.CustomClientConfiguration.html">ConcurrencyLimitTest$CustomClientConfiguration</a></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.address-resolver-group-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.allow-block-event-loop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.alpn-modes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.List</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.blocking-caller-stack-trace</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.buffer-error-body-for-streaming</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.channel-options</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.Map</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.concurrency-limit-used</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.concurrency-limiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/limit/ClientConcurrencyLimiter.html">ClientConcurrencyLimiter</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.connect-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.connect-ttl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.connection-pool-idle-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.decompression-enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.default-charset</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.nio.charset.Charset</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.dns-resolution-mode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/HttpClientConfiguration.DnsResolutionMode.html">HttpClientConfiguration$DnsResolutionMode</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.event-loop-group</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.exception-on-error-status</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.expect-continue-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.follow-alt-svc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.follow-alt-svc-other-hosts</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.follow-redirects</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.handshake-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.http-version</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/HttpVersion.html">HttpVersion</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.log-level</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/logging/LogLevel.html">LogLevel</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.logger-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.max-chunk-size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.max-concurrent-requests</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.max-content-length</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.max-header-size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.max-initial-line-length</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.max-redirects</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.num-of-threads</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.Integer</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.pcap-logging-path-pattern</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.plaintext-mode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/HttpVersionSelection.PlaintextMode.html">HttpVersionSelection$PlaintextMode</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.proxy-address</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.net.SocketAddress</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.proxy-mode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/client/HttpProxyMode.html">HttpProxyMode</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.proxy-password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.proxy-selector</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.net.ProxySelector</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.proxy-ssl-configuration</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/ssl/SslConfiguration.html">SslConfiguration</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.proxy-type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.net.Proxy$Type</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.proxy-username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.read-idle-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.read-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.redirect-additional-non-preserve-body-filtered-headers</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.Set</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.redirect-always-filtered-headers</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.Set</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.redirect-cross-origin-filtered-headers</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.Set</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.request-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.shutdown-quiet-period</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.shutdown-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.time.Duration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.ssl-configuration</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../api/io/micronaut/http/ssl/SslConfiguration.html">SslConfiguration</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>concurrency-limit-custom.thread-factory</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.Class</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+</tbody>
+</table>
+<div style="page-break-after: always;"></div>
+</div>
+<div class="sect2">
 <h3 id="_micronaut_http_config_properties">Micronaut Http Config Properties</h3>
 <a id="io.micronaut.http.ssl.FileCertificateProvider$Config" href="#io.micronaut.http.ssl.FileCertificateProvider$Config">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 48. Configuration Properties for <a href="../api/io/micronaut/http/ssl/FileCertificateProvider.Config.html">FileCertificateProvider$Config</a></caption>
+<caption class="title">Table 49. Configuration Properties for <a href="../api/io/micronaut/http/ssl/FileCertificateProvider.Config.html">FileCertificateProvider$Config</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4288,7 +4700,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ResourceCertificateProvider$Config" href="#io.micronaut.http.ssl.ResourceCertificateProvider$Config">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 49. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ResourceCertificateProvider.Config.html">ResourceCertificateProvider$Config</a></caption>
+<caption class="title">Table 50. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ResourceCertificateProvider.Config.html">ResourceCertificateProvider$Config</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4331,7 +4743,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.SelfSignedCertificateProvider$Config" href="#io.micronaut.http.ssl.SelfSignedCertificateProvider$Config">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 50. Configuration Properties for <a href="../api/io/micronaut/http/ssl/SelfSignedCertificateProvider.Config.html">SelfSignedCertificateProvider$Config</a></caption>
+<caption class="title">Table 51. Configuration Properties for <a href="../api/io/micronaut/http/ssl/SelfSignedCertificateProvider.Config.html">SelfSignedCertificateProvider$Config</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4380,7 +4792,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.codec.CodecConfiguration" href="#io.micronaut.http.codec.CodecConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 51. Configuration Properties for <a href="../api/io/micronaut/http/codec/CodecConfiguration.html">CodecConfiguration</a></caption>
+<caption class="title">Table 52. Configuration Properties for <a href="../api/io/micronaut/http/codec/CodecConfiguration.html">CodecConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4407,7 +4819,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ClientSslConfiguration" href="#io.micronaut.http.ssl.ClientSslConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 52. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ClientSslConfiguration.html">ClientSslConfiguration</a></caption>
+<caption class="title">Table 53. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ClientSslConfiguration.html">ClientSslConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4593,7 +5005,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ClientSslConfiguration$DefaultKeyConfiguration" href="#io.micronaut.http.ssl.ClientSslConfiguration$DefaultKeyConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 53. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ClientSslConfiguration.DefaultKeyConfiguration.html">ClientSslConfiguration$DefaultKeyConfiguration</a></caption>
+<caption class="title">Table 54. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ClientSslConfiguration.DefaultKeyConfiguration.html">ClientSslConfiguration$DefaultKeyConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4626,7 +5038,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ClientSslConfiguration$DefaultKeyStoreConfiguration" href="#io.micronaut.http.ssl.ClientSslConfiguration$DefaultKeyStoreConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 54. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ClientSslConfiguration.DefaultKeyStoreConfiguration.html">ClientSslConfiguration$DefaultKeyStoreConfiguration</a></caption>
+<caption class="title">Table 55. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ClientSslConfiguration.DefaultKeyStoreConfiguration.html">ClientSslConfiguration$DefaultKeyStoreConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4695,7 +5107,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ClientSslConfiguration$DefaultTrustStoreConfiguration" href="#io.micronaut.http.ssl.ClientSslConfiguration$DefaultTrustStoreConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 55. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ClientSslConfiguration.DefaultTrustStoreConfiguration.html">ClientSslConfiguration$DefaultTrustStoreConfiguration</a></caption>
+<caption class="title">Table 56. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ClientSslConfiguration.DefaultTrustStoreConfiguration.html">ClientSslConfiguration$DefaultTrustStoreConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4748,7 +5160,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.form.FormConfigurationProperties" href="#io.micronaut.http.form.FormConfigurationProperties">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 56. Configuration Properties for <a href="../api/io/micronaut/http/form/FormConfigurationProperties.html">FormConfigurationProperties</a></caption>
+<caption class="title">Table 57. Configuration Properties for <a href="../api/io/micronaut/http/form/FormConfigurationProperties.html">FormConfigurationProperties</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4781,7 +5193,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ServerSslConfiguration" href="#io.micronaut.http.ssl.ServerSslConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 57. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ServerSslConfiguration.html">ServerSslConfiguration</a></caption>
+<caption class="title">Table 58. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ServerSslConfiguration.html">ServerSslConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4940,7 +5352,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ServerSslConfiguration$DefaultKeyConfiguration" href="#io.micronaut.http.ssl.ServerSslConfiguration$DefaultKeyConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 58. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ServerSslConfiguration.DefaultKeyConfiguration.html">ServerSslConfiguration$DefaultKeyConfiguration</a></caption>
+<caption class="title">Table 59. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ServerSslConfiguration.DefaultKeyConfiguration.html">ServerSslConfiguration$DefaultKeyConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -4973,7 +5385,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ServerSslConfiguration$DefaultKeyStoreConfiguration" href="#io.micronaut.http.ssl.ServerSslConfiguration$DefaultKeyStoreConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 59. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ServerSslConfiguration.DefaultKeyStoreConfiguration.html">ServerSslConfiguration$DefaultKeyStoreConfiguration</a></caption>
+<caption class="title">Table 60. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ServerSslConfiguration.DefaultKeyStoreConfiguration.html">ServerSslConfiguration$DefaultKeyStoreConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5042,7 +5454,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.ServerSslConfiguration$DefaultTrustStoreConfiguration" href="#io.micronaut.http.ssl.ServerSslConfiguration$DefaultTrustStoreConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 60. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ServerSslConfiguration.DefaultTrustStoreConfiguration.html">ServerSslConfiguration$DefaultTrustStoreConfiguration</a></caption>
+<caption class="title">Table 61. Configuration Properties for <a href="../api/io/micronaut/http/ssl/ServerSslConfiguration.DefaultTrustStoreConfiguration.html">ServerSslConfiguration$DefaultTrustStoreConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5095,7 +5507,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.DefaultSslConfiguration" href="#io.micronaut.http.ssl.DefaultSslConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 61. Configuration Properties for <a href="../api/io/micronaut/http/ssl/DefaultSslConfiguration.html">DefaultSslConfiguration</a></caption>
+<caption class="title">Table 62. Configuration Properties for <a href="../api/io/micronaut/http/ssl/DefaultSslConfiguration.html">DefaultSslConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5216,7 +5628,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.DefaultSslConfiguration$DefaultKeyConfiguration" href="#io.micronaut.http.ssl.DefaultSslConfiguration$DefaultKeyConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 62. Configuration Properties for <a href="../api/io/micronaut/http/ssl/DefaultSslConfiguration.DefaultKeyConfiguration.html">DefaultSslConfiguration$DefaultKeyConfiguration</a></caption>
+<caption class="title">Table 63. Configuration Properties for <a href="../api/io/micronaut/http/ssl/DefaultSslConfiguration.DefaultKeyConfiguration.html">DefaultSslConfiguration$DefaultKeyConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5249,7 +5661,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.DefaultSslConfiguration$DefaultKeyStoreConfiguration" href="#io.micronaut.http.ssl.DefaultSslConfiguration$DefaultKeyStoreConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 63. Configuration Properties for <a href="../api/io/micronaut/http/ssl/DefaultSslConfiguration.DefaultKeyStoreConfiguration.html">DefaultSslConfiguration$DefaultKeyStoreConfiguration</a></caption>
+<caption class="title">Table 64. Configuration Properties for <a href="../api/io/micronaut/http/ssl/DefaultSslConfiguration.DefaultKeyStoreConfiguration.html">DefaultSslConfiguration$DefaultKeyStoreConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5318,7 +5730,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.ssl.DefaultSslConfiguration$DefaultTrustStoreConfiguration" href="#io.micronaut.http.ssl.DefaultSslConfiguration$DefaultTrustStoreConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 64. Configuration Properties for <a href="../api/io/micronaut/http/ssl/DefaultSslConfiguration.DefaultTrustStoreConfiguration.html">DefaultSslConfiguration$DefaultTrustStoreConfiguration</a></caption>
+<caption class="title">Table 65. Configuration Properties for <a href="../api/io/micronaut/http/ssl/DefaultSslConfiguration.DefaultTrustStoreConfiguration.html">DefaultSslConfiguration$DefaultTrustStoreConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5374,7 +5786,7 @@
 <h3 id="_micronaut_http_netty_config_properties">Micronaut Http Netty Config Properties</h3>
 <a id="io.micronaut.http.netty.channel.DefaultEventLoopGroupConfiguration" href="#io.micronaut.http.netty.channel.DefaultEventLoopGroupConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 65. Configuration Properties for <a href="../api/io/micronaut/http/netty/channel/DefaultEventLoopGroupConfiguration.html">DefaultEventLoopGroupConfiguration</a></caption>
+<caption class="title">Table 66. Configuration Properties for <a href="../api/io/micronaut/http/netty/channel/DefaultEventLoopGroupConfiguration.html">DefaultEventLoopGroupConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5466,7 +5878,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.netty.channel.loom.LoomCarrierConfiguration" href="#io.micronaut.http.netty.channel.loom.LoomCarrierConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 66. Configuration Properties for <a href="../api/io/micronaut/http/netty/channel/loom/LoomCarrierConfiguration.html">LoomCarrierConfiguration</a></caption>
+<caption class="title">Table 67. Configuration Properties for <a href="../api/io/micronaut/http/netty/channel/loom/LoomCarrierConfiguration.html">LoomCarrierConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5546,7 +5958,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.netty.configuration.NettyGlobalConfiguration" href="#io.micronaut.http.netty.configuration.NettyGlobalConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 67. Configuration Properties for <a href="../api/io/micronaut/http/netty/configuration/NettyGlobalConfiguration.html">NettyGlobalConfiguration</a></caption>
+<caption class="title">Table 68. Configuration Properties for <a href="../api/io/micronaut/http/netty/configuration/NettyGlobalConfiguration.html">NettyGlobalConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5609,7 +6021,7 @@
 <h3 id="_micronaut_http_server_config_properties">Micronaut Http Server Config Properties</h3>
 <a id="io.micronaut.http.server.TrainingWarmupConfiguration" href="#io.micronaut.http.server.TrainingWarmupConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 68. Configuration Properties for <a href="../api/io/micronaut/http/server/TrainingWarmupConfiguration.html">TrainingWarmupConfiguration</a></caption>
+<caption class="title">Table 69. Configuration Properties for <a href="../api/io/micronaut/http/server/TrainingWarmupConfiguration.html">TrainingWarmupConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5644,7 +6056,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.HttpServerConfiguration" href="#io.micronaut.http.server.HttpServerConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 69. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.html">HttpServerConfiguration</a></caption>
+<caption class="title">Table 70. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.html">HttpServerConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5884,7 +6296,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.HttpServerConfiguration$CorsConfiguration" href="#io.micronaut.http.server.HttpServerConfiguration$CorsConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 70. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.CorsConfiguration.html">HttpServerConfiguration$CorsConfiguration</a></caption>
+<caption class="title">Table 71. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.CorsConfiguration.html">HttpServerConfiguration$CorsConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -5957,7 +6369,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.HttpServerConfiguration$HostResolutionConfiguration" href="#io.micronaut.http.server.HttpServerConfiguration$HostResolutionConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 71. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.HostResolutionConfiguration.html">HttpServerConfiguration$HostResolutionConfiguration</a></caption>
+<caption class="title">Table 72. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.HostResolutionConfiguration.html">HttpServerConfiguration$HostResolutionConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6028,7 +6440,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.HttpServerConfiguration$HttpLocaleResolutionConfigurationProperties" href="#io.micronaut.http.server.HttpServerConfiguration$HttpLocaleResolutionConfigurationProperties">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 72. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.HttpLocaleResolutionConfigurationProperties.html">HttpServerConfiguration$HttpLocaleResolutionConfigurationProperties</a></caption>
+<caption class="title">Table 73. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.HttpLocaleResolutionConfigurationProperties.html">HttpServerConfiguration$HttpLocaleResolutionConfigurationProperties</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6082,7 +6494,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.HttpServerConfiguration$MultipartConfiguration" href="#io.micronaut.http.server.HttpServerConfiguration$MultipartConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 73. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.MultipartConfiguration.html">HttpServerConfiguration$MultipartConfiguration</a></caption>
+<caption class="title">Table 74. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.MultipartConfiguration.html">HttpServerConfiguration$MultipartConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6141,7 +6553,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.HttpServerConfiguration$FileTypeHandlerConfiguration" href="#io.micronaut.http.server.HttpServerConfiguration$FileTypeHandlerConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 74. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.FileTypeHandlerConfiguration.html">HttpServerConfiguration$FileTypeHandlerConfiguration</a></caption>
+<caption class="title">Table 75. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.FileTypeHandlerConfiguration.html">HttpServerConfiguration$FileTypeHandlerConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6168,7 +6580,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.HttpServerConfiguration$FileTypeHandlerConfiguration$CacheControlConfiguration" href="#io.micronaut.http.server.HttpServerConfiguration$FileTypeHandlerConfiguration$CacheControlConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 75. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.FileTypeHandlerConfiguration.CacheControlConfiguration.html">HttpServerConfiguration$FileTypeHandlerConfiguration$CacheControlConfiguration</a></caption>
+<caption class="title">Table 76. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.FileTypeHandlerConfiguration.CacheControlConfiguration.html">HttpServerConfiguration$FileTypeHandlerConfiguration$CacheControlConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6201,7 +6613,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.HttpServerConfiguration$ResponseStreamConfiguration" href="#io.micronaut.http.server.HttpServerConfiguration$ResponseStreamConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 76. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.ResponseStreamConfiguration.html">HttpServerConfiguration$ResponseStreamConfiguration</a></caption>
+<caption class="title">Table 77. Configuration Properties for <a href="../api/io/micronaut/http/server/HttpServerConfiguration.ResponseStreamConfiguration.html">HttpServerConfiguration$ResponseStreamConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6243,7 +6655,7 @@
 <h3 id="_micronaut_http_server_netty_config_properties">Micronaut Http Server Netty Config Properties</h3>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 77. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.html">NettyHttpServerConfiguration</a></caption>
+<caption class="title">Table 78. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.html">NettyHttpServerConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6705,7 +7117,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$AccessLogger" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$AccessLogger">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 78. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.AccessLogger.html">NettyHttpServerConfiguration$AccessLogger</a></caption>
+<caption class="title">Table 79. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.AccessLogger.html">NettyHttpServerConfiguration$AccessLogger</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6750,7 +7162,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$Http2Settings" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$Http2Settings">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 79. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.Http2Settings.html">NettyHttpServerConfiguration$Http2Settings</a></caption>
+<caption class="title">Table 80. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.Http2Settings.html">NettyHttpServerConfiguration$Http2Settings</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6827,7 +7239,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$Http3Settings" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$Http3Settings">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 80. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.Http3Settings.html">NettyHttpServerConfiguration$Http3Settings</a></caption>
+<caption class="title">Table 81. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.Http3Settings.html">NettyHttpServerConfiguration$Http3Settings</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -6906,7 +7318,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$NettyListenerConfiguration" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$NettyListenerConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 81. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.NettyListenerConfiguration.html">NettyHttpServerConfiguration$NettyListenerConfiguration</a></caption>
+<caption class="title">Table 82. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.NettyListenerConfiguration.html">NettyHttpServerConfiguration$NettyListenerConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7038,7 +7450,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$Parent" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$Parent">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 82. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.Parent.html">NettyHttpServerConfiguration$Parent</a></caption>
+<caption class="title">Table 83. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.Parent.html">NettyHttpServerConfiguration$Parent</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7137,7 +7549,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$FileTypeHandlerConfiguration" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$FileTypeHandlerConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 83. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.FileTypeHandlerConfiguration.html">NettyHttpServerConfiguration$FileTypeHandlerConfiguration</a></caption>
+<caption class="title">Table 84. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.FileTypeHandlerConfiguration.html">NettyHttpServerConfiguration$FileTypeHandlerConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7164,7 +7576,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$FileTypeHandlerConfiguration$CacheControlConfiguration" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$FileTypeHandlerConfiguration$CacheControlConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 84. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.FileTypeHandlerConfiguration.CacheControlConfiguration.html">NettyHttpServerConfiguration$FileTypeHandlerConfiguration$CacheControlConfiguration</a></caption>
+<caption class="title">Table 85. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.FileTypeHandlerConfiguration.CacheControlConfiguration.html">NettyHttpServerConfiguration$FileTypeHandlerConfiguration$CacheControlConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7197,7 +7609,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$Worker" href="#io.micronaut.http.server.netty.configuration.NettyHttpServerConfiguration$Worker">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 85. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.Worker.html">NettyHttpServerConfiguration$Worker</a></caption>
+<caption class="title">Table 86. Configuration Properties for <a href="../api/io/micronaut/http/server/netty/configuration/NettyHttpServerConfiguration.Worker.html">NettyHttpServerConfiguration$Worker</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7299,7 +7711,7 @@
 <h3 id="_micronaut_jackson_databind_config_properties">Micronaut Jackson Databind Config Properties</h3>
 <a id="io.micronaut.jackson.JacksonConfiguration" href="#io.micronaut.jackson.JacksonConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 86. Configuration Properties for <a href="../api/io/micronaut/jackson/JacksonConfiguration.html">JacksonConfiguration</a></caption>
+<caption class="title">Table 87. Configuration Properties for <a href="../api/io/micronaut/jackson/JacksonConfiguration.html">JacksonConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7476,7 +7888,7 @@
 <h3 id="_micronaut_management_config_properties">Micronaut Management Config Properties</h3>
 <a id="io.micronaut.management.endpoint.EndpointConfiguration" href="#io.micronaut.management.endpoint.EndpointConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 87. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/EndpointConfiguration.html">EndpointConfiguration</a></caption>
+<caption class="title">Table 88. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/EndpointConfiguration.html">EndpointConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7515,7 +7927,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.management.endpoint.EndpointDefaultConfiguration" href="#io.micronaut.management.endpoint.EndpointDefaultConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 88. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/EndpointDefaultConfiguration.html">EndpointDefaultConfiguration</a></caption>
+<caption class="title">Table 89. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/EndpointDefaultConfiguration.html">EndpointDefaultConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7566,7 +7978,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.management.endpoint.env.EnvironmentEndpoint" href="#io.micronaut.management.endpoint.env.EnvironmentEndpoint">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 89. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/env/EnvironmentEndpoint.html">EnvironmentEndpoint</a></caption>
+<caption class="title">Table 90. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/env/EnvironmentEndpoint.html">EnvironmentEndpoint</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7594,7 +8006,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.management.endpoint.health.HealthEndpoint" href="#io.micronaut.management.endpoint.health.HealthEndpoint">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 90. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/health/HealthEndpoint.html">HealthEndpoint</a></caption>
+<caption class="title">Table 91. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/health/HealthEndpoint.html">HealthEndpoint</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7627,7 +8039,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.management.health.indicator.discovery.DiscoveryClientHealthIndicatorConfiguration" href="#io.micronaut.management.health.indicator.discovery.DiscoveryClientHealthIndicatorConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 91. Configuration Properties for <a href="../api/io/micronaut/management/health/indicator/discovery/DiscoveryClientHealthIndicatorConfiguration.html">DiscoveryClientHealthIndicatorConfiguration</a></caption>
+<caption class="title">Table 92. Configuration Properties for <a href="../api/io/micronaut/management/health/indicator/discovery/DiscoveryClientHealthIndicatorConfiguration.html">DiscoveryClientHealthIndicatorConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7654,7 +8066,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.management.health.indicator.diskspace.DiskSpaceIndicatorConfiguration" href="#io.micronaut.management.health.indicator.diskspace.DiskSpaceIndicatorConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 92. Configuration Properties for <a href="../api/io/micronaut/management/health/indicator/diskspace/DiskSpaceIndicatorConfiguration.html">DiskSpaceIndicatorConfiguration</a></caption>
+<caption class="title">Table 93. Configuration Properties for <a href="../api/io/micronaut/management/health/indicator/diskspace/DiskSpaceIndicatorConfiguration.html">DiskSpaceIndicatorConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7693,7 +8105,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.management.endpoint.health.HealthEndpoint$StatusConfiguration" href="#io.micronaut.management.endpoint.health.HealthEndpoint$StatusConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 93. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/health/HealthEndpoint.StatusConfiguration.html">HealthEndpoint$StatusConfiguration</a></caption>
+<caption class="title">Table 94. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/health/HealthEndpoint.StatusConfiguration.html">HealthEndpoint$StatusConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7720,7 +8132,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.management.endpoint.info.InfoEndpoint" href="#io.micronaut.management.endpoint.info.InfoEndpoint">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 94. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/info/InfoEndpoint.html">InfoEndpoint</a></caption>
+<caption class="title">Table 95. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/info/InfoEndpoint.html">InfoEndpoint</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7753,7 +8165,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.management.endpoint.loggers.LoggersEndpoint" href="#io.micronaut.management.endpoint.loggers.LoggersEndpoint">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 95. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/loggers/LoggersEndpoint.html">LoggersEndpoint</a></caption>
+<caption class="title">Table 96. Configuration Properties for <a href="../api/io/micronaut/management/endpoint/loggers/LoggersEndpoint.html">LoggersEndpoint</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7784,7 +8196,7 @@
 <h3 id="_micronaut_reflection_config_properties">Micronaut Reflection Config Properties</h3>
 <a id="io.micronaut.reflection.ReflectionIntrospectionConfiguration" href="#io.micronaut.reflection.ReflectionIntrospectionConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 96. Configuration Properties for <a href="../api/io/micronaut/reflection/ReflectionIntrospectionConfiguration.html">ReflectionIntrospectionConfiguration</a></caption>
+<caption class="title">Table 97. Configuration Properties for <a href="../api/io/micronaut/reflection/ReflectionIntrospectionConfiguration.html">ReflectionIntrospectionConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7814,7 +8226,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.reflection.ReflectionIntrospectionConfiguration$Description" href="#io.micronaut.reflection.ReflectionIntrospectionConfiguration$Description">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 97. Configuration Properties for <a href="../api/io/micronaut/reflection/ReflectionIntrospectionConfiguration.Description.html">ReflectionIntrospectionConfiguration$Description</a></caption>
+<caption class="title">Table 98. Configuration Properties for <a href="../api/io/micronaut/reflection/ReflectionIntrospectionConfiguration.Description.html">ReflectionIntrospectionConfiguration$Description</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7887,7 +8299,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.reflection.ReflectionIntrospectionConfiguration$Description$Indexed" href="#io.micronaut.reflection.ReflectionIntrospectionConfiguration$Description$Indexed">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 98. Configuration Properties for <a href="../api/io/micronaut/reflection/ReflectionIntrospectionConfiguration.Description.Indexed.html">ReflectionIntrospectionConfiguration$Description$Indexed</a></caption>
+<caption class="title">Table 99. Configuration Properties for <a href="../api/io/micronaut/reflection/ReflectionIntrospectionConfiguration.Description.Indexed.html">ReflectionIntrospectionConfiguration$Description$Indexed</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -7925,7 +8337,7 @@
 <h3 id="_micronaut_retry_config_properties">Micronaut Retry Config Properties</h3>
 <a id="io.micronaut.retry.NamedCircuitBreakerConfiguration" href="#io.micronaut.retry.NamedCircuitBreakerConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 99. Configuration Properties for <a href="../api/io/micronaut/retry/NamedCircuitBreakerConfiguration.html">NamedCircuitBreakerConfiguration</a></caption>
+<caption class="title">Table 100. Configuration Properties for <a href="../api/io/micronaut/retry/NamedCircuitBreakerConfiguration.html">NamedCircuitBreakerConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -8018,7 +8430,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.retry.NamedRetryPolicyConfiguration" href="#io.micronaut.retry.NamedRetryPolicyConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 100. Configuration Properties for <a href="../api/io/micronaut/retry/NamedRetryPolicyConfiguration.html">NamedRetryPolicyConfiguration</a></caption>
+<caption class="title">Table 101. Configuration Properties for <a href="../api/io/micronaut/retry/NamedRetryPolicyConfiguration.html">NamedRetryPolicyConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -8086,7 +8498,7 @@
 <h3 id="_micronaut_router_config_properties">Micronaut Router Config Properties</h3>
 <a id="io.micronaut.web.router.resource.StaticResourceConfiguration" href="#io.micronaut.web.router.resource.StaticResourceConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 101. Configuration Properties for <a href="../api/io/micronaut/web/router/resource/StaticResourceConfiguration.html">StaticResourceConfiguration</a></caption>
+<caption class="title">Table 102. Configuration Properties for <a href="../api/io/micronaut/web/router/resource/StaticResourceConfiguration.html">StaticResourceConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -8151,7 +8563,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.web.router.version.RoutesVersioningConfiguration" href="#io.micronaut.web.router.version.RoutesVersioningConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 102. Configuration Properties for <a href="../api/io/micronaut/web/router/version/RoutesVersioningConfiguration.html">RoutesVersioningConfiguration</a></caption>
+<caption class="title">Table 103. Configuration Properties for <a href="../api/io/micronaut/web/router/version/RoutesVersioningConfiguration.html">RoutesVersioningConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -8184,7 +8596,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.web.router.version.resolution.HeaderVersionResolverConfiguration" href="#io.micronaut.web.router.version.resolution.HeaderVersionResolverConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 103. Configuration Properties for <a href="../api/io/micronaut/web/router/version/resolution/HeaderVersionResolverConfiguration.html">HeaderVersionResolverConfiguration</a></caption>
+<caption class="title">Table 104. Configuration Properties for <a href="../api/io/micronaut/web/router/version/resolution/HeaderVersionResolverConfiguration.html">HeaderVersionResolverConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
@@ -8217,7 +8629,7 @@
 <div style="page-break-after: always;"></div>
 <a id="io.micronaut.web.router.version.resolution.ParameterVersionResolverConfiguration" href="#io.micronaut.web.router.version.resolution.ParameterVersionResolverConfiguration">&#128279;</a>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 104. Configuration Properties for <a href="../api/io/micronaut/web/router/version/resolution/ParameterVersionResolverConfiguration.html">ParameterVersionResolverConfiguration</a></caption>
+<caption class="title">Table 105. Configuration Properties for <a href="../api/io/micronaut/web/router/version/resolution/ParameterVersionResolverConfiguration.html">ParameterVersionResolverConfiguration</a></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">

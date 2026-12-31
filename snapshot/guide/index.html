@@ -1111,7 +1111,7 @@
 <div class="sect2">
 <h3 id="_client_concurrency_limit_in_micronaut_framework_5_3">Client Concurrency Limit in Micronaut Framework 5.3</h3>
 <div class="paragraph">
-<p>A service client can cap the exchanges it has in flight across all its connections and HTTP/2 streams with <code>max-concurrent-requests</code>: an exchange over the cap fails at once, before it is sent. The cap is off by default, and its state can be read through <code>LimiterState</code> for metrics. See <a href="#clientConcurrencyLimit">Limiting Concurrent Requests</a>.</p>
+<p>HTTP clients can limit the requests they have in flight across all their connections and HTTP/2 streams with <code>max-concurrent-requests</code>, set for all clients under <code>micronaut.http.client</code>, per service under <code>micronaut.http.services.&lt;id&gt;</code>, or on the configuration of a programmatically created client: a request over the limit fails at once, before it is sent. The limit is off by default, and its state can be read through <code>LimiterState</code> for metrics. See <a href="#clientConcurrencyLimit">Limiting Concurrent Requests</a>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -72024,13 +72024,18 @@ class BasicAuth extends StaticAnnotation, java.lang.annotation.Annotation:
 
 
 <div class="paragraph">
-<p>A service client can cap the exchanges it has in flight, whatever connections and HTTP/2 streams they use. The connection pool settings, such as <code>max-concurrent-http1-connections</code>, <code>max-concurrent-requests-per-http2-connection</code> and <code>max-pending-acquires</code>, limit connections and the requests waiting for one; they do not bound the total number of requests in flight over many HTTP/2 streams. <code>max-concurrent-requests</code> does:</p>
+<p>Use <code>max-concurrent-requests</code> to limit the number of requests an HTTP client has in flight across connections and HTTP/2 streams.
+Each request in flight holds a <em>permit</em>. A request that finds no free permit fails immediately, without being sent.</p>
+</div>
+<div class="paragraph">
+<p>For example, the following configuration allows up to 50 concurrent requests to the inventory service and up to 100 to each other service:</p>
 </div>
 <div class="openblock">
 <div class="content">
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.http.services.inventory.url=https://inventory.example.com
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.http.client.max-concurrent-requests=100
+micronaut.http.services.inventory.url=https://inventory.example.com
 micronaut.http.services.inventory.max-concurrent-requests=50</code></pre>
 </div>
 </div>
@@ -72038,6 +72043,8 @@ micronaut.http.services.inventory.max-concurrent-requests=50</code></pre>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   http:
+    client:
+      max-concurrent-requests: 100
     services:
       inventory:
         url: https://inventory.example.com
@@ -72046,7 +72053,10 @@ micronaut.http.services.inventory.max-concurrent-requests=50</code></pre>
 </div>
 <div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.inventory]
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.client]
+max-concurrent-requests = 100
+
+[micronaut.http.services.inventory]
 url = "https://inventory.example.com"
 max-concurrent-requests = 50</code></pre>
 </div>
@@ -72055,6 +72065,9 @@ max-concurrent-requests = 50</code></pre>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
   http {
+    client {
+      maxConcurrentRequests = 100
+    }
     services {
       inventory {
         url = "https://inventory.example.com"
@@ -72070,6 +72083,9 @@ max-concurrent-requests = 50</code></pre>
 <pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
   micronaut {
     http {
+      client {
+        max-concurrent-requests = 100
+      }
       services {
         inventory {
           url = "https://inventory.example.com"
@@ -72086,6 +72102,9 @@ max-concurrent-requests = 50</code></pre>
 <pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
   "micronaut": {
     "http": {
+      "client": {
+        "max-concurrent-requests": 100
+      },
       "services": {
         "inventory": {
           "url": "https://inventory.example.com",
@@ -72100,16 +72119,191 @@ max-concurrent-requests = 50</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The cap is shared by all the clients of the service. <code>0</code>, the default, disables it.</p>
+<p>By default there is no limit. <code>0</code> disables it.</p>
+</div>
+<div class="sect2">
+<h3 id="_which_permits_a_client_uses">Which Permits a Client Uses</h3>
+<div class="paragraph">
+<p>Clients that use the same configuration share its permits, even for requests to different hosts.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Client</th>
+<th class="tableblock halign-left valign-top">Permits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@Client(id = "&#8230;&#8203;")</code> with a <code>micronaut.http.services.&lt;id&gt;</code> entry</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The permits of that service, also when the client names another configuration with <code>configuration = &#8230;&#8203;</code>. The service inherits <code>micronaut.http.client.max-concurrent-requests</code> and counts its requests separately. It can override the limit or set it to <code>0</code>, which disables it for all its clients and logs at INFO the limit of the configuration it replaces.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An injected <code>HttpClient</code>, <code>@Client("https://&#8230;&#8203;")</code>, or a service found only through service discovery, without a <code>micronaut.http.services.&lt;id&gt;</code> entry</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <code>default</code> permits of the default configuration. The Netty and JDK clients each have their own default configuration, so when both are present each has its own <code>default</code> permits.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HttpClient.create(url, configuration)</code>, or <code>@Client(configuration = &#8230;&#8203;)</code> without a service entry</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The permits of <code>configuration</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<code>micronaut.http.client.max-concurrent-requests</code> is not a total for the application: each service with a <code>micronaut.http.services.&lt;id&gt;</code> entry counts its requests separately. Clients of other modules that use the default configuration share the <code>default</code> permits with your injected clients, and their requests fail too when the permits are used up. Prefer setting the limit per service. Give a client that must keep working, such as one that fetches the signing keys of tokens, a <code>micronaut.http.services.&lt;id&gt;</code> entry of its own if it uses the default configuration.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_programmatic_clients">Programmatic Clients</h3>
+<div class="paragraph">
+<p>When creating a client programmatically, set the limit on its configuration before creating the client, and keep that configuration: a new configuration starts with permits of its own.
+This example keeps one configuration and one client, and allows up to 64 concurrent requests to absolute URLs:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">static class InventoryFetcher implements AutoCloseable {
+    // keep one configuration: the clients created from it share its 64 permits
+    final DefaultHttpClientConfiguration configuration = new DefaultHttpClientConfiguration();
+    private final HttpClient client;
+
+    InventoryFetcher() {
+        configuration.setMaxConcurrentRequests(64);
+        client = HttpClient.create(null, configuration);
+    }
+
+    String fetch(String absoluteUrl) {
+        return client.toBlocking().retrieve(absoluteUrl);
+    }
+
+    @Override
+    public void close() {
+        client.close();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">class InventoryFetcher:
+    def __init__(self) -&gt; None:
+        # keep one configuration: the clients created from it share its 64 permits
+        self.configuration = DefaultHttpClientConfiguration()
+        self.configuration.setMaxConcurrentRequests(64)
+        self.client = HttpClient.create(None, self.configuration)
+
+    def fetch(self, absolute_url: str) -&gt; str:
+        return self.client.toBlocking().retrieve(absolute_url)
+
+    def close(self) -&gt; None:
+        self.client.close()</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">class InventoryFetcher : AutoCloseable {
+    // keep one configuration: the clients created from it share its 64 permits
+    val configuration = DefaultHttpClientConfiguration().apply { maxConcurrentRequests = 64 }
+    private val client = HttpClient.create(null, configuration)
+
+    fun fetch(absoluteUrl: String): String = client.toBlocking().retrieve(absoluteUrl)
+
+    override fun close() = client.close()
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">static class InventoryFetcher implements AutoCloseable {
+    // keep one configuration: the clients created from it share its 64 permits
+    final DefaultHttpClientConfiguration configuration = new DefaultHttpClientConfiguration()
+    private final HttpClient client
+
+    InventoryFetcher() {
+        configuration.maxConcurrentRequests = 64
+        client = HttpClient.create(null, configuration)
+    }
+
+    String fetch(String absoluteUrl) {
+        client.toBlocking().retrieve(absoluteUrl)
+    }
+
+    @Override
+    void close() {
+        client.close()
+    }
+}</code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>An exchange over the cap fails at once with a <a href="../api/io/micronaut/http/client/exceptions/ConcurrencyLimitExceededException.html">ConcurrencyLimitExceededException</a>, before the request is sent: there is no wait queue, so a caller that wants to wait or retry decides how, e.g. with <a href="#clientRetry">@Retryable</a>.</p>
+<p><code>new DefaultHttpClientConfiguration()</code> does not read the <code>micronaut.http.client</code> settings, such as timeouts, SSL and proxy.
+To keep the application&#8217;s settings, configure a service under <code>micronaut.http.services.&lt;id&gt;</code> instead: it inherits the <code>micronaut.http.client</code> settings, has permits of its own, and counts requests with an absolute URI too.</p>
 </div>
 <div class="paragraph">
-<p>An exchange holds its place until it is over: the response was read, or for a streamed response, its body ended, also through the redirects it follows; the exchange failed; or the caller cancelled it. Requests with a relative URI, which go through the load balancer of the service, and requests with an absolute URI sent with the client of the service are both counted. A WebSocket connection takes its place when its publisher is subscribed, and holds it until the handshake ends.</p>
+<p>The limit of a configuration cannot change once a client was created with it, or once its limiter was read.
+A later change, including one made by a configuration refresh, is ignored with a warning until the application restarts.
+A limit set on a configuration whose clients were created without one is ignored too: they stay unlimited, and the change is logged as an error.
+So a refresh can neither lower nor enable the limit at runtime, for example during an incident: set it before the clients are created.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_requests_over_the_limit">Requests Over the Limit</h3>
+<div class="paragraph">
+<p>A request over the limit fails immediately with a <a href="../api/io/micronaut/http/client/exceptions/ConcurrencyLimitExceededException.html">ConcurrencyLimitExceededException</a> before it is sent.
+There is no wait queue: a caller that wants to wait or retry decides how, for example with <a href="#clientRetry">@Retryable</a>.
+Connection pool settings such as <code>max-concurrent-http1-connections</code>, <code>max-concurrent-requests-per-http2-connection</code> and <code>max-pending-acquires</code> still apply.
+They limit connections and the requests waiting for one, but they do not bound the total number of requests in flight over many HTTP/2 streams.</p>
 </div>
 <div class="paragraph">
-<p>The cap is applied in front of the connection pool, so it works the same for the Netty and the JDK client. Its state, the exchanges in flight and the counts of granted and rejected ones, can be read by a metrics module from <code>ServiceHttpClientConfiguration.getConcurrencyLimiter()</code>, a <a href="../api/io/micronaut/http/limit/LimiterState.html">LimiterState</a>.</p>
+<p>A request holds its permit across redirects until the response body has been consumed or the request fails.
+After a timeout or a cancellation, the Netty client gives the permit back once the connection has discarded the rest of the response, up to 5 seconds later.
+The JDK client does not read the rest: it cancels the request or its body, and gives the permit back then.
+<code>read-timeout</code> does not bound how long a host that keeps sending slowly holds a permit:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>With the Netty client it is an idle timeout. A buffered request ends after <code>request-timeout</code>, which defaults to <code>read-timeout</code> plus one second, so by default the host holds its permit for up to about <code>read-timeout</code> plus 6 seconds.</p>
+</li>
+<li>
+<p>With the JDK client it applies until the response headers arrive, and then to the wait for each piece of a buffered body. A body that stalls fails after <code>read-timeout</code>, but no overall timeout is derived from it: a host that keeps sending pieces within that time holds the permit for as long as it does, unless you set <code>request-timeout</code> and enable <code>micronaut.http.client.jdk.apply-request-timeout</code>.</p>
+</li>
+<li>
+<p>With both clients the host holds the permit of a streamed response (<code>dataStream</code>, <code>exchangeStream</code>, <code>jsonStream</code>, <code>proxy</code>, server-sent events) for as long as it keeps sending. The JDK client applies <code>read-timeout</code> to the body of a proxied response, but not to the bodies of the other streams: there even a host that stops sending holds the permit until the caller cancels.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Such a host can use up the permits that clients of other hosts share with it.
+Give the clients of slow or untrusted hosts a configuration of their own, with short timeouts, and bound streamed responses in the caller, for example with a <code>timeout</code> on the publisher.</p>
+</div>
+<div class="paragraph">
+<p>The permit is taken before the client filters run.
+A filter that calls out through a client of the same configuration needs a second permit; give that client a configuration or service of its own.
+Both relative and absolute request URIs count towards the limit.
+A WebSocket connection takes a permit when its publisher is subscribed to and releases it when the handshake ends.
+Both the Netty and JDK clients apply the limit before acquiring a connection.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_metrics">Metrics</h3>
+<div class="paragraph">
+<p><code>HttpClientConfiguration.getConcurrencyLimiter()</code> returns the limiter of a configuration, an <a href="../api/io/micronaut/http/limit/LimiterState.html">LimiterState</a> with the number of requests in flight and the counts of granted and rejected permits.
+It returns <code>null</code> when the limit is disabled.
+Call it on the configuration the client uses: for an injected client, inject <code>DefaultHttpClientConfiguration</code> for the Netty client, or <code>DefaultJdkHttpClientConfiguration</code> for the JDK client.
+Reading the limiter fixes the limit of the configuration, so set the limit first.</p>
+</div>
 </div>
 
 <h2 id="clientHttp2"><a class="anchor" href="#clientHttp2"></a>7.9 HTTP/2 Support</h2>

@@ -10434,7 +10434,7 @@ aliases of an annotation the retained tree holds and to decide whether one is <a
 </dd>
 <dt><a href="io/micronaut/http/client/limit/ClientConcurrencyLimiter.html" class="type-name-link" title="class in io.micronaut.http.client.limit">ClientConcurrencyLimiter</a> - Class in <a href="io/micronaut/http/client/limit/package-summary.html">io.micronaut.http.client.limit</a></dt>
 <dd>
-<div class="block">Caps the exchanges in flight of a service client, whatever the connections and HTTP/2 streams
+<div class="block">Caps the exchanges in flight of clients sharing a configuration, whatever the connections and HTTP/2 streams
 they use.</div>
 </dd>
 <dt><a href="io/micronaut/http/client/limit/ClientConcurrencyLimiter.html#%3Cinit%3E(java.lang.String,int)" class="member-name-link">ClientConcurrencyLimiter(String, int)</a> - Constructor for class io.micronaut.http.client.limit.<a href="io/micronaut/http/client/limit/ClientConcurrencyLimiter.html" title="class in io.micronaut.http.client.limit">ClientConcurrencyLimiter</a></dt>
@@ -12053,8 +12053,7 @@ returned or a Java caller passed.</div>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/http/client/exceptions/ConcurrencyLimitExceededException.html" class="type-name-link" title="class in io.micronaut.http.client.exceptions">ConcurrencyLimitExceededException</a> - Exception Class in <a href="io/micronaut/http/client/exceptions/package-summary.html">io.micronaut.http.client.exceptions</a></dt>
 <dd>
-<div class="block">Thrown when an exchange of a service client is over the <code>max-concurrent-requests</code> limit of
-the service.</div>
+<div class="block">Thrown before sending a request that would exceed the configured <code>max-concurrent-requests</code> limit.</div>
 </dd>
 <dt><a href="io/micronaut/http/client/exceptions/ConcurrencyLimitExceededException.html#%3Cinit%3E(java.lang.String,java.lang.String)" class="member-name-link">ConcurrencyLimitExceededException(String, String)</a> - Constructor for exception class io.micronaut.http.client.exceptions.<a href="io/micronaut/http/client/exceptions/ConcurrencyLimitExceededException.html" title="class in io.micronaut.http.client.exceptions">ConcurrencyLimitExceededException</a></dt>
 <dd>&nbsp;</dd>
@@ -31280,10 +31279,10 @@ or wrapped representation of the type.</div>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/discovery/cloud/digitalocean/DigitalOceanInstanceMetadata.html#getComputePlatform()" class="member-name-link">getComputePlatform()</a> - Method in class io.micronaut.discovery.cloud.digitalocean.<a href="io/micronaut/discovery/cloud/digitalocean/DigitalOceanInstanceMetadata.html" title="class in io.micronaut.discovery.cloud.digitalocean">DigitalOceanInstanceMetadata</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="io/micronaut/http/client/ServiceHttpClientConfiguration.html#getConcurrencyLimiter()" class="member-name-link">getConcurrencyLimiter()</a> - Method in class io.micronaut.http.client.<a href="io/micronaut/http/client/ServiceHttpClientConfiguration.html" title="class in io.micronaut.http.client">ServiceHttpClientConfiguration</a></dt>
+<dt><a href="io/micronaut/http/client/HttpClientConfiguration.html#getConcurrencyLimiter()" class="member-name-link">getConcurrencyLimiter()</a> - Method in class io.micronaut.http.client.<a href="io/micronaut/http/client/HttpClientConfiguration.html" title="class in io.micronaut.http.client">HttpClientConfiguration</a></dt>
 <dd>
-<div class="block">The limiter of <a href="io/micronaut/http/client/ServiceHttpClientConfiguration.html#getMaxConcurrentRequests()"><code>ServiceHttpClientConfiguration.getMaxConcurrentRequests()</code></a>, shared by all the clients of this
-service, created on first use.</div>
+<div class="block">Returns the limiter that counts the requests in flight of this configuration, or
+<code>null</code> if there is no limit.</div>
 </dd>
 <dt><a href="io/micronaut/web/router/builder/RouteSettings.html#getConditions()" class="member-name-link">getConditions()</a> - Method in class io.micronaut.web.router.builder.<a href="io/micronaut/web/router/builder/RouteSettings.html" title="class in io.micronaut.web.router.builder">RouteSettings</a></dt>
 <dd>&nbsp;</dd>
@@ -34537,11 +34536,10 @@ the body conditions of the routes, see <a href="io/micronaut/web/router/builder/
 <dd>
 <div class="block">The maximum number of concurrent HTTP2 connections in the pool.</div>
 </dd>
-<dt><a href="io/micronaut/http/client/ServiceHttpClientConfiguration.html#getMaxConcurrentRequests()" class="member-name-link">getMaxConcurrentRequests()</a> - Method in class io.micronaut.http.client.<a href="io/micronaut/http/client/ServiceHttpClientConfiguration.html" title="class in io.micronaut.http.client">ServiceHttpClientConfiguration</a></dt>
+<dt><a href="io/micronaut/http/client/HttpClientConfiguration.html#getMaxConcurrentRequests()" class="member-name-link">getMaxConcurrentRequests()</a> - Method in class io.micronaut.http.client.<a href="io/micronaut/http/client/HttpClientConfiguration.html" title="class in io.micronaut.http.client">HttpClientConfiguration</a></dt>
 <dd>
-<div class="block">The maximum number of exchanges of this service in flight at once, across all its
-connections and HTTP/2 streams, counted from the selection of an instance until the response
-body is done, also through the redirects it follows.</div>
+<div class="block">The maximum number of exchanges in flight across all clients using this configuration,
+including requests to different hosts and over many connections and HTTP/2 streams.</div>
 </dd>
 <dt><a href="io/micronaut/http/client/HttpClientConfiguration.ConnectionPoolConfiguration.html#getMaxConcurrentRequestsPerHttp2Connection()" class="member-name-link">getMaxConcurrentRequestsPerHttp2Connection()</a> - Method in class io.micronaut.http.client.<a href="io/micronaut/http/client/HttpClientConfiguration.ConnectionPoolConfiguration.html" title="class in io.micronaut.http.client">HttpClientConfiguration.ConnectionPoolConfiguration</a></dt>
 <dd>
@@ -59377,7 +59375,7 @@ millisecond.</div>
 <dt><a href="io/micronaut/http/client/limit/PermitHandOff.html#NO_CONCURRENCY_LIMIT" class="member-name-link">NO_CONCURRENCY_LIMIT</a> - Static variable in class io.micronaut.http.client.limit.<a href="io/micronaut/http/client/limit/PermitHandOff.html" title="class in io.micronaut.http.client.limit">PermitHandOff</a></dt>
 <dd>
 <div class="block">Request attribute that lets an exchange bypass the
-<a href="io/micronaut/http/client/ServiceHttpClientConfiguration.html#getMaxConcurrentRequests()"><code>concurrency limit</code></a>
+<a href="io/micronaut/http/client/HttpClientConfiguration.html#getMaxConcurrentRequests()"><code>concurrency limit</code></a>
 of its service, e.g.</div>
 </dd>
 <dt><a href="io/micronaut/http/HttpStatus.html#NO_CONTENT" class="member-name-link">NO_CONTENT</a> - Enum constant in enum class io.micronaut.http.<a href="io/micronaut/http/HttpStatus.html" title="enum class in io.micronaut.http">HttpStatus</a></dt>
@@ -75232,6 +75230,11 @@ JDK settings under <code>micronaut.http.services.&lt;id&gt;.jdk</code>.</div>
 <div class="block">The JDK settings of a service, under <code>micronaut.http.services.&lt;id&gt;.jdk</code>, initialized
 from those of the default client.</div>
 </dd>
+<dt><a href="io/micronaut/http/client/limit/PermitHandOff.html#serviceLimiter(io.micronaut.http.client.ServiceHttpClientConfiguration,io.micronaut.http.client.HttpClientConfiguration)" class="member-name-link">serviceLimiter(ServiceHttpClientConfiguration, HttpClientConfiguration)</a> - Static method in class io.micronaut.http.client.limit.<a href="io/micronaut/http/client/limit/PermitHandOff.html" title="class in io.micronaut.http.client.limit">PermitHandOff</a></dt>
+<dd>
+<div class="block">The limiter of a client of a service: that of the service, whatever the configuration the
+client was created with.</div>
+</dd>
 <dt><a href="io/micronaut/http/client/ServiceHttpClientConfiguration.ServiceOutlierDetectionConfiguration.html#%3Cinit%3E()" class="member-name-link">ServiceOutlierDetectionConfiguration()</a> - Constructor for class io.micronaut.http.client.<a href="io/micronaut/http/client/ServiceHttpClientConfiguration.ServiceOutlierDetectionConfiguration.html" title="class in io.micronaut.http.client">ServiceHttpClientConfiguration.ServiceOutlierDetectionConfiguration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="io/micronaut/http/client/ServiceHttpClientConfiguration.ServiceProxySslClientConfiguration.html#%3Cinit%3E()" class="member-name-link">ServiceProxySslClientConfiguration()</a> - Constructor for class io.micronaut.http.client.<a href="io/micronaut/http/client/ServiceHttpClientConfiguration.ServiceProxySslClientConfiguration.html" title="class in io.micronaut.http.client">ServiceHttpClientConfiguration.ServiceProxySslClientConfiguration</a></dt>
@@ -76728,8 +76731,11 @@ of it, a loopback address, the configured <a href="io/micronaut/http/server/Http
 <dd>
 <div class="block">The maximum number of concurrent HTTP2 connections in the pool.</div>
 </dd>
-<dt><a href="io/micronaut/http/client/ServiceHttpClientConfiguration.html#setMaxConcurrentRequests(int)" class="member-name-link">setMaxConcurrentRequests(int)</a> - Method in class io.micronaut.http.client.<a href="io/micronaut/http/client/ServiceHttpClientConfiguration.html" title="class in io.micronaut.http.client">ServiceHttpClientConfiguration</a></dt>
-<dd>&nbsp;</dd>
+<dt><a href="io/micronaut/http/client/HttpClientConfiguration.html#setMaxConcurrentRequests(int)" class="member-name-link">setMaxConcurrentRequests(int)</a> - Method in class io.micronaut.http.client.<a href="io/micronaut/http/client/HttpClientConfiguration.html" title="class in io.micronaut.http.client">HttpClientConfiguration</a></dt>
+<dd>
+<div class="block">Sets the maximum number of requests in flight at once for the clients using this
+configuration (experimental).</div>
+</dd>
 <dt><a href="io/micronaut/http/client/HttpClientConfiguration.ConnectionPoolConfiguration.html#setMaxConcurrentRequestsPerHttp2Connection(int)" class="member-name-link">setMaxConcurrentRequestsPerHttp2Connection(int)</a> - Method in class io.micronaut.http.client.<a href="io/micronaut/http/client/HttpClientConfiguration.ConnectionPoolConfiguration.html" title="class in io.micronaut.http.client">HttpClientConfiguration.ConnectionPoolConfiguration</a></dt>
 <dd>
 <div class="block">The maximum number of requests (streams) that can run concurrently on one HTTP2
