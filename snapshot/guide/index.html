@@ -635,13 +635,15 @@
         
         <div class="toc-item" style="margin-left:10px" id="toc-item-clientFilter"><a href="#clientFilter"><strong>7.7</strong><span>HTTP Client Filters</span></a></div>
         
-        <div class="toc-item" style="margin-left:10px" id="toc-item-clientHttp2"><a href="#clientHttp2"><strong>7.8</strong><span>HTTP/2 Support</span></a></div>
+        <div class="toc-item" style="margin-left:10px" id="toc-item-clientConcurrencyLimit"><a href="#clientConcurrencyLimit"><strong>7.8</strong><span>Limiting Concurrent Requests</span></a></div>
         
-        <div class="toc-item" style="margin-left:10px" id="toc-item-clientHttp3"><a href="#clientHttp3"><strong>7.9</strong><span>HTTP/3 Support</span></a></div>
+        <div class="toc-item" style="margin-left:10px" id="toc-item-clientHttp2"><a href="#clientHttp2"><strong>7.9</strong><span>HTTP/2 Support</span></a></div>
         
-        <div class="toc-item" style="margin-left:10px" id="toc-item-clientSample"><a href="#clientSample"><strong>7.10</strong><span>HTTP Client Sample</span></a></div>
+        <div class="toc-item" style="margin-left:10px" id="toc-item-clientHttp3"><a href="#clientHttp3"><strong>7.10</strong><span>HTTP/3 Support</span></a></div>
         
-        <div class="toc-item" style="margin-left:10px" id="toc-item-nettyPooling"><a href="#nettyPooling"><strong>7.11</strong><span>Connection pooling in the netty client</span></a></div>
+        <div class="toc-item" style="margin-left:10px" id="toc-item-clientSample"><a href="#clientSample"><strong>7.11</strong><span>HTTP Client Sample</span></a></div>
+        
+        <div class="toc-item" style="margin-left:10px" id="toc-item-nettyPooling"><a href="#nettyPooling"><strong>7.12</strong><span>Connection pooling in the netty client</span></a></div>
         
         <div class="toc-item" style="margin-left:0px" id="toc-item-certificates"><a href="#certificates"><strong>8</strong><span>Certificate providers</span></a></div>
         
@@ -1104,6 +1106,12 @@
 </div>
 <div class="paragraph">
 <p>Start it with <code>./gradlew mnDev</code> and <code>./gradlew mnTest</code> (Micronaut Gradle plugin), <code>mvn mn:dev</code> and <code>mvn mn:test</code> (Micronaut Maven plugin), or <code>pyronaut dev</code> and <code>pyronaut test -t</code>. See <a href="#devModeStart">Starting Development Mode</a>, and <a href="#devModeLimits">Supported Builds and Limitations</a> for what each build supports. Modules follow a reload through the watch API of <a href="../api/io/micronaut/context/WatchableBeanContext.html">WatchableBeanContext</a> (see <a href="#devModeWatch">Watching Beans, Configuration and Resources</a>), and can test that they do with <code>micronaut-dev-tck</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_client_concurrency_limit_in_micronaut_framework_5_3">Client Concurrency Limit in Micronaut Framework 5.3</h3>
+<div class="paragraph">
+<p>A service client can cap the exchanges it has in flight across all its connections and HTTP/2 streams with <code>max-concurrent-requests</code>: an exchange over the cap fails at once, before it is sent. The cap is off by default, and its state can be read through <code>LimiterState</code> for metrics. See <a href="#clientConcurrencyLimit">Limiting Concurrent Requests</a>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -72006,7 +72014,105 @@ class BasicAuth extends StaticAnnotation, java.lang.annotation.Annotation:
 </div>
 </div>
 
-<h2 id="clientHttp2"><a class="anchor" href="#clientHttp2"></a>7.8 HTTP/2 Support</h2>
+<h2 id="clientConcurrencyLimit"><a class="anchor" href="#clientConcurrencyLimit"></a>7.8 Limiting Concurrent Requests</h2>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpClient/clientConcurrencyLimit.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="paragraph">
+<p>A service client can cap the exchanges it has in flight, whatever connections and HTTP/2 streams they use. The connection pool settings, such as <code>max-concurrent-http1-connections</code>, <code>max-concurrent-requests-per-http2-connection</code> and <code>max-pending-acquires</code>, limit connections and the requests waiting for one; they do not bound the total number of requests in flight over many HTTP/2 streams. <code>max-concurrent-requests</code> does:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.http.services.inventory.url=https://inventory.example.com
+micronaut.http.services.inventory.max-concurrent-requests=50</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  http:
+    services:
+      inventory:
+        url: https://inventory.example.com
+        max-concurrent-requests: 50</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.http.services.inventory]
+url = "https://inventory.example.com"
+max-concurrent-requests = 50</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  http {
+    services {
+      inventory {
+        url = "https://inventory.example.com"
+        maxConcurrentRequests = 50
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    http {
+      services {
+        inventory {
+          url = "https://inventory.example.com"
+          max-concurrent-requests = 50
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "http": {
+      "services": {
+        "inventory": {
+          "url": "https://inventory.example.com",
+          "max-concurrent-requests": 50
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>The cap is shared by all the clients of the service. <code>0</code>, the default, disables it.</p>
+</div>
+<div class="paragraph">
+<p>An exchange over the cap fails at once with a <a href="../api/io/micronaut/http/client/exceptions/ConcurrencyLimitExceededException.html">ConcurrencyLimitExceededException</a>, before the request is sent: there is no wait queue, so a caller that wants to wait or retry decides how, e.g. with <a href="#clientRetry">@Retryable</a>.</p>
+</div>
+<div class="paragraph">
+<p>An exchange holds its place until it is over: the response was read, or for a streamed response, its body ended, also through the redirects it follows; the exchange failed; or the caller cancelled it. Requests with a relative URI, which go through the load balancer of the service, and requests with an absolute URI sent with the client of the service are both counted. A WebSocket connection takes its place when its publisher is subscribed, and holds it until the handshake ends.</p>
+</div>
+<div class="paragraph">
+<p>The cap is applied in front of the connection pool, so it works the same for the Netty and the JDK client. Its state, the exchanges in flight and the counts of granted and rejected ones, can be read by a metrics module from <code>ServiceHttpClientConfiguration.getConcurrencyLimiter()</code>, a <a href="../api/io/micronaut/http/limit/LimiterState.html">LimiterState</a>.</p>
+</div>
+
+<h2 id="clientHttp2"><a class="anchor" href="#clientHttp2"></a>7.9 HTTP/2 Support</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpClient/clientHttp2.adoc"'>
@@ -72101,7 +72207,7 @@ A larger window keeps high-latency downloads going at the speed of the network, 
 buffering more unread response data per connection.</p>
 </div>
 
-<h2 id="clientHttp3"><a class="anchor" href="#clientHttp3"></a>7.9 HTTP/3 Support</h2>
+<h2 id="clientHttp3"><a class="anchor" href="#clientHttp3"></a>7.10 HTTP/3 Support</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpClient/clientHttp3.adoc"'>
@@ -72313,7 +72419,7 @@ follow-alt-svc = true</code></pre>
 </div>
 </div>
 
-<h2 id="clientSample"><a class="anchor" href="#clientSample"></a>7.10 HTTP Client Sample</h2>
+<h2 id="clientSample"><a class="anchor" href="#clientSample"></a>7.11 HTTP Client Sample</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpClient/clientSample.adoc"'>
@@ -72337,7 +72443,7 @@ Read the HTTP Client Guide (<a href="https://guides.micronaut.io/latest/micronau
 </table>
 </div>
 
-<h2 id="nettyPooling"><a class="anchor" href="#nettyPooling"></a>7.11 Connection pooling in the netty client</h2>
+<h2 id="nettyPooling"><a class="anchor" href="#nettyPooling"></a>7.12 Connection pooling in the netty client</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpClient/nettyPooling.adoc"'>

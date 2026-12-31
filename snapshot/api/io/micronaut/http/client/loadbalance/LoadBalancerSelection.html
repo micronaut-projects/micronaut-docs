@@ -59,12 +59,20 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(io.micronaut.http.client.LoadBalancer,io.micronaut.discovery.ServiceInstance)" tabindex="0">LoadBalancerSelection(LoadBalancer, ServiceInstance)</a></li>
+<li><a href="#%3Cinit%3E(io.micronaut.http.client.LoadBalancer,io.micronaut.discovery.ServiceInstance,java.lang.Runnable)" tabindex="0">LoadBalancerSelection(LoadBalancer, ServiceInstance, Runnable)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#carrier(io.micronaut.discovery.ServiceInstance,java.lang.Runnable)" tabindex="0">carrier(ServiceInstance, Runnable)</a></li>
+<li><a href="#isCarrier()" tabindex="0">isCarrier()</a></li>
+<li><a href="#reportedInstance()" tabindex="0">reportedInstance()</a></li>
+<li><a href="#withEnd(java.lang.Runnable)" tabindex="0">withEnd(Runnable)</a></li>
 <li><a href="#instance()" tabindex="0">instance()</a></li>
 <li><a href="#report(io.micronaut.http.client.LoadBalancer.Outcome)" tabindex="0">report(LoadBalancer.Outcome)</a></li>
+<li><a href="#holdEnd()" tabindex="0">holdEnd()</a></li>
+<li><a href="#end()" tabindex="0">end()</a></li>
+<li><a href="#retainEnd()" tabindex="0">retainEnd()</a></li>
 <li><a href="#release()" tabindex="0">release()</a></li>
 <li><a href="#claim()" tabindex="0">claim()</a></li>
 <li><a href="#releaseUnclaimed()" tabindex="0">releaseUnclaimed()</a></li>
@@ -114,6 +122,10 @@ the response handling must report or release it.</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(io.micronaut.http.client.LoadBalancer,io.micronaut.discovery.ServiceInstance)" class="member-name-link">LoadBalancerSelection</a><wbr>(<a href="../LoadBalancer.html" title="interface in io.micronaut.http.client">LoadBalancer</a>&nbsp;loadBalancer,
  <a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a>&nbsp;instance)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(io.micronaut.http.client.LoadBalancer,io.micronaut.discovery.ServiceInstance,java.lang.Runnable)" class="member-name-link">LoadBalancerSelection</a><wbr>(<a href="../LoadBalancer.html" title="interface in io.micronaut.http.client">LoadBalancer</a>&nbsp;loadBalancer,
+ <a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a>&nbsp;instance,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;onEnd)</code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </section>
 </li>
@@ -122,19 +134,39 @@ the response handling must report or release it.</div>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab1" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab1', 3)" class="table-tab">Static Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#claim()" class="member-name-link">claim</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="LoadBalancerSelection.html" title="class in io.micronaut.http.client.loadbalance">LoadBalancerSelection</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#carrier(io.micronaut.discovery.ServiceInstance,java.lang.Runnable)" class="member-name-link">carrier</a><wbr>(<a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a>&nbsp;instance,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;onEnd)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A selection that only carries a permit of the concurrency limit to the end of an exchange
+the load balancer did not select, e.g.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#claim()" class="member-name-link">claim</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The response handling of the exchange takes over: it reports or releases the selection.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#instance()" class="member-name-link">instance</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#end()" class="member-name-link">end</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The exchange ended: its response body ended or failed, or it was cancelled.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#holdEnd()" class="member-name-link">holdEnd</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The outcome is reported before the exchange ends, e.g.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#instance()" class="member-name-link">instance</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isCarrier()" class="member-name-link">isCarrier</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#release()" class="member-name-link">release</a>()</code></div>
@@ -151,6 +183,19 @@ the response handling must report or release it.</div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#report(io.micronaut.http.client.LoadBalancer.Outcome)" class="member-name-link">report</a><wbr>(<a href="../LoadBalancer.Outcome.html" title="enum class in io.micronaut.http.client">LoadBalancer.Outcome</a>&nbsp;outcome)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Report the outcome of the exchange, unless one was reported already.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reportedInstance()" class="member-name-link">reportedInstance</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#retainEnd()" class="member-name-link">retainEnd</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Keep the end action of this exchange for a later exchange that continues it, e.g.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LoadBalancerSelection.html" title="class in io.micronaut.http.client.loadbalance">LoadBalancerSelection</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withEnd(java.lang.Runnable)" class="member-name-link">withEnd</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;onEnd)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">A selection of the same instance, for a later exchange that continues this one, e.g.</div>
 </div>
 </div>
 </div>
@@ -183,6 +228,25 @@ the response handling must report or release it.</div>
 </div>
 </section>
 </li>
+<li>
+<section class="detail" id="&lt;init&gt;(io.micronaut.http.client.LoadBalancer,io.micronaut.discovery.ServiceInstance,java.lang.Runnable)">
+<h3>LoadBalancerSelection</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LoadBalancerSelection</span><wbr><span class="parameters">(<a href="../LoadBalancer.html" title="interface in io.micronaut.http.client">LoadBalancer</a>&nbsp;loadBalancer,
+ <a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a>&nbsp;instance,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;onEnd)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>loadBalancer</code> - The load balancer that selected the instance</dd>
+<dd><code>instance</code> - The selected instance</dd>
+<dd><code>onEnd</code> - Run once when the exchange ends, after its outcome was reported, e.g.
+                    to give back a permit of the concurrency limit, or <code>null</code></dd>
+<dt>Since:</dt>
+<dd>5.3.0</dd>
+</dl>
+</div>
+</section>
+</li>
 </ul>
 </section>
 </li>
@@ -191,6 +255,74 @@ the response handling must report or release it.</div>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="carrier(io.micronaut.discovery.ServiceInstance,java.lang.Runnable)">
+<h3>carrier</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="LoadBalancerSelection.html" title="class in io.micronaut.http.client.loadbalance">LoadBalancerSelection</a></span>&nbsp;<span class="element-name">carrier</span><wbr><span class="parameters">(<a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a>&nbsp;instance,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;onEnd)</span></div>
+<div class="block">A selection that only carries a permit of the concurrency limit to the end of an exchange
+the load balancer did not select, e.g. to an absolute URI: it reports to no load balancer,
+and <a href="#reportedInstance()"><code>reportedInstance()</code></a> is <code>null</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>instance</code> - The instance the exchange goes to</dd>
+<dd><code>onEnd</code> - Gives the permit back</dd>
+<dt>Returns:</dt>
+<dd>The selection</dd>
+<dt>Since:</dt>
+<dd>5.3.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isCarrier()">
+<h3>isCarrier</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isCarrier</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>Whether this selection only carries a permit, see <code>carrier</code></dd>
+<dt>Since:</dt>
+<dd>5.3.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="reportedInstance()">
+<h3>reportedInstance</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">@Nullable <a href="../../../discovery/ServiceInstance.html" title="interface in io.micronaut.discovery">ServiceInstance</a></span>&nbsp;<span class="element-name">reportedInstance</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>The instance the load balancer selected, to report with a failure, or <code>null</code>
+for a <code>carrier</code> selection</dd>
+<dt>Since:</dt>
+<dd>5.3.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="withEnd(java.lang.Runnable)">
+<h3>withEnd</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LoadBalancerSelection.html" title="class in io.micronaut.http.client.loadbalance">LoadBalancerSelection</a></span>&nbsp;<span class="element-name">withEnd</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;onEnd)</span></div>
+<div class="block">A selection of the same instance, for a later exchange that continues this one, e.g. the
+request that follows a redirect, whose end runs the given action.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>onEnd</code> - The end action of the later exchange</dd>
+<dt>Returns:</dt>
+<dd>The selection of the later exchange</dd>
+<dt>Since:</dt>
+<dd>5.3.0</dd>
+</dl>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="instance()">
 <h3>instance</h3>
@@ -212,6 +344,53 @@ the response handling must report or release it.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>outcome</code> - The outcome</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="holdEnd()">
+<h3>holdEnd</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">holdEnd</span>()</div>
+<div class="block">The outcome is reported before the exchange ends, e.g. when the caller takes over a body
+that is still streaming: the transport calls <a href="#end()"><code>end()</code></a> once the body ended. Called
+before the outcome is reported.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>5.3.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="end()">
+<h3>end</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">end</span>()</div>
+<div class="block">The exchange ended: its response body ended or failed, or it was cancelled. Only the first
+call has an effect. Implied by reporting the outcome, unless <a href="#holdEnd()"><code>holdEnd()</code></a> was called.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>5.3.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="retainEnd()">
+<h3>retainEnd</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a></span>&nbsp;<span class="element-name">retainEnd</span>()</div>
+<div class="block">Keep the end action of this exchange for a later exchange that continues it, e.g. the
+request that follows a redirect: the action runs once this exchange and the later one both
+ended. Called before this exchange ends.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>The end of the later exchange, which only its first run counts, or <code>null</code> if
+this selection has no end action or its exchange already ended</dd>
+<dt>Since:</dt>
+<dd>5.3.0</dd>
 </dl>
 </div>
 </section>
