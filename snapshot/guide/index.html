@@ -41719,7 +41719,7 @@ headers = ["Accept-Version", "X-API-VERSION"]</code></pre>
 <i class="fa icon-important" title="Important"></i>
 </td>
 <td class="content">
-Form URL encoded content type and Jackson annotations are not supported by the <a href="#httpClient">Micronaut HTTP Client</a>.
+The <a href="#httpClient">Micronaut HTTP Client</a> does not use Jackson annotations when it encodes a POJO as form data. See <a href="#clientPostRequests">Posting a Request Body</a> for how to send a form with the names of the annotations.
 </td>
 </tr>
 </table>
@@ -66120,7 +66120,194 @@ assertEquals("Hello John", message.get().text)</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Note that Jackson can bind form data too, so to customize the binding process use <a href="https://github.com/FasterXML/jackson-annotations">Jackson annotations</a>.</p>
+<p>The names of the form fields are the names of the bean properties, and a property that is <code>null</code> is not sent. A collection is sent as one field for each of its elements. The class of the POJO must have a bean introspection, for example because it is annotated with <a href="../api/io/micronaut/core/annotation/Introspected.html">@Introspected</a>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The <a href="#jdkHttpClient">implementation based on the Java HTTP Client</a> does not encode a POJO as form data. Pass a map or an already encoded string instead.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_customizing_the_form_field_names">Customizing the Form Field Names</h3>
+<div class="paragraph">
+<p>Form data is not written by the JSON mapper, so <a href="https://github.com/FasterXML/jackson-annotations">Jackson annotations</a> on the POJO have no effect on the form that the client sends. For example, given this class:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A POJO with a Jackson annotation</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import com.fasterxml.jackson.annotation.JsonProperty;
+import io.micronaut.core.annotation.Introspected;
+
+@Introspected
+public record BookReview(@JsonProperty("book_title") String title, int rating) {
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A POJO with a Jackson annotation</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from dataclasses import dataclass
+from typing import Annotated
+
+from com.fasterxml.jackson.annotation import JsonProperty
+from micronaut.core.annotation import AllowsReflection, Introspected
+
+
+@AllowsReflection  # lets Jackson Databind read @JsonProperty
+@Introspected
+@dataclass
+class BookReview:
+    title: Annotated[str, JsonProperty("book_title")]
+    rating: int</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A POJO with a Jackson annotation</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">import com.fasterxml.jackson.annotation.JsonProperty
+import io.micronaut.core.annotation.Introspected
+
+@Introspected
+data class BookReview(@get:JsonProperty("book_title") val title: String, val rating: Int)</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A POJO with a Jackson annotation</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">import com.fasterxml.jackson.annotation.JsonProperty
+import io.micronaut.core.annotation.Introspected
+
+@Introspected
+class BookReview {
+
+    @JsonProperty("book_title")
+    String title
+
+    int rating
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A POJO with a Jackson annotation</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">import com.fasterxml.jackson.annotation.JsonProperty
+import io.micronaut.core.annotation.Introspected
+
+import scala.annotation.meta.field
+
+@Introspected
+case class BookReview(@(JsonProperty @field)("book_title") title: String, rating: Int)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Posting a <code>BookReview</code> directly sends <code>title=The+Stand&amp;rating=5</code>, and a property annotated with <code>@JsonIgnore</code> is sent as well. This differs from the server, which does use Jackson annotations when it <a href="#formData">binds a form to a POJO</a>, and would expect the <code>book_title</code> field.</p>
+</div>
+<div class="paragraph">
+<p>To apply the annotations, convert the POJO to a map with the <a href="../api/io/micronaut/json/JsonMapper.html">JsonMapper</a> bean, and send the map:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Sending Form Data with the names of the Jackson annotations</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Map&lt;String, Object&gt; fields = jsonMapper.readValueFromTree(
+        jsonMapper.writeValueToTree(new BookReview("The Stand", 5)), // <b class="conum">(1)</b>
+        Argument.mapOf(String.class, Object.class)); // <b class="conum">(2)</b>
+
+Flux&lt;String&gt; call = Flux.from(client.retrieve(
+        POST("/amazon/review", fields) // <b class="conum">(3)</b>
+        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+));</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Sending Form Data with the names of the Jackson annotations</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">fields = self.json_mapper.readValueFromTree(
+    self.json_mapper.writeValueToTree(BookReview("The Stand", 5)),  # <b class="conum">(1)</b>
+    Argument.mapOf(String, Object),  # <b class="conum">(2)</b>
+)
+
+call = Flux.from_(
+    self.client.retrieve(
+        HttpRequest.POST("/amazon/review", fields)  # <b class="conum">(3)</b>
+        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+    )
+)</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Sending Form Data with the names of the Jackson annotations</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">val fields = jsonMapper.readValueFromTree(
+        jsonMapper.writeValueToTree(BookReview("The Stand", 5)), // <b class="conum">(1)</b>
+        Argument.mapOf(String::class.java, Any::class.java))!! // <b class="conum">(2)</b>
+
+val call = client.retrieve(
+        POST("/amazon/review", fields) // <b class="conum">(3)</b>
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+)</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Sending Form Data with the names of the Jackson annotations</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">Map&lt;String, Object&gt; fields = jsonMapper.readValueFromTree(
+        jsonMapper.writeValueToTree(new BookReview(title: "The Stand", rating: 5)), // <b class="conum">(1)</b>
+        Argument.mapOf(String, Object)) // <b class="conum">(2)</b>
+
+Flux&lt;String&gt; call = Flux.from(client.retrieve(
+        POST("/amazon/review", fields) // <b class="conum">(3)</b>
+        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+))</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Sending Form Data with the names of the Jackson annotations</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">val fields = jsonMapper.readValueFromTree(
+  jsonMapper.writeValueToTree(BookReview("The Stand", 5)), // <b class="conum">(1)</b>
+  Argument.mapOf(classOf[String], classOf[Object])) // <b class="conum">(2)</b>
+
+val call = Flux.from(client.retrieve(
+  POST("/amazon/review", fields) // <b class="conum">(3)</b>
+    .contentType(MediaType.APPLICATION_FORM_URLENCODED_TYPE)
+))</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The <code>JsonMapper</code> writes the POJO to a tree, as it would to send it as JSON</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>The tree is read as a map whose keys are the JSON names</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>The map is the body of the request</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="title">Resulting form data</div>
+<div class="content">
+<pre>book_title=The+Stand&amp;rating=5</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This works with Micronaut Jackson Databind and with Micronaut Serialization, and with each implementation of the HTTP client. With <a href="#jsonBinding">Micronaut Serialization</a>, annotate the POJO with <code>@Serdeable</code> instead of <code>@Introspected</code>, so that the <code>JsonMapper</code> can write it.</p>
+</div>
+<div class="paragraph">
+<p>The conversion suits flat objects: a form has no standard encoding for a nested object, so add the fields of a nested object to the map yourself, with the names that the server expects.</p>
+</div>
 </div>
 </div>
 </div>
