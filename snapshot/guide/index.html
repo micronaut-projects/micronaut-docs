@@ -6578,6 +6578,18 @@ class WeatherService:
 <pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">applicationContext.publishEvent(RefreshEvent())</code></pre>
 </div>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Configuration beans, such as <a href="../api/io/micronaut/context/annotation/ConfigurationProperties.html">@ConfigurationProperties</a> classes, take part in a refresh without <code>@Refreshable</code>, and the annotation can leave other beans with old values. See <a href="#refreshableConfiguration">Do not add <code>@Refreshable</code> to configuration</a>.
+</td>
+</tr>
+</table>
+</div>
 
 <h2 id="metaScopes"><a class="anchor" href="#metaScopes"></a>3.9.3 Scopes on Meta Annotations</h2>
 
@@ -21268,6 +21280,12 @@ println(vehicle.start())</code></pre>
 <p>You can directly reference configuration properties in <code>@Requires</code> annotation to conditionally load beans using the following syntax: <code>@Requires(bean=Config.class, beanProperty="property", value="true")</code></p>
 </div>
 <div class="paragraph">
+<p>When a <a href="#refreshable">refresh</a> changes the value of a property under the prefix, the setters and fields of the existing bean are bound again, so a bean that holds the configuration sees the new values the next time it calls a getter. Do not add <a href="../api/io/micronaut/runtime/context/scope/Refreshable.html">@Refreshable</a> to the class, because it stops these updates, see <a href="#refreshableConfiguration">Do not add <code>@Refreshable</code> to configuration</a>.</p>
+</div>
+<div class="paragraph">
+<p>Removing a property is different, because binding again can&#8217;t reset it to its default: the bean usually keeps the old value until a restart. The exception is <a href="#devMode">development mode</a>, where a refresh that detects the removed property replaces the bean, and the beans that received it, with new instances. A lookup then returns the default, but a reference that you already hold keeps the old value. This does not apply to a <a href="#refreshEndpoint">forced refresh</a>, or to a bean that a running server received.</p>
+</div>
+<div class="paragraph">
 <p>Note for more complex configurations you can structure <a href="../api/io/micronaut/context/annotation/ConfigurationProperties.html">@ConfigurationProperties</a> beans through inheritance.</p>
 </div>
 <div class="paragraph">
@@ -24061,7 +24079,10 @@ object EngineConfig:
 </ul>
 </div>
 <div class="paragraph">
-<p>Unlike the interface approach, a constructor-based bean binds its values once, when it is constructed, and stores them in fields. Adding the <a href="../api/io/micronaut/runtime/context/scope/Refreshable.html">@Refreshable</a> annotation to the class puts it in the refresh scope, so that a <a href="#refreshable">runtime configuration refresh event</a> discards the instance and the next lookup or injection builds a new one from the current configuration.</p>
+<p>Unlike the interface approach, a constructor-based bean binds its values once, when it is constructed, and stores them in fields. When a <a href="#refreshable">refresh</a> changes a property under its prefix, Micronaut framework creates a new instance from the current configuration. It also destroys the singletons that the old instance was injected into, so that the next lookup of each creates it again with the new instance. No additional annotation is needed.</p>
+</div>
+<div class="paragraph">
+<p>In <a href="#devMode">development mode</a>, a refresh does not replace a configuration bean that a running server received, directly or through other beans, because that would stop the server. A lookup then still returns the old instance, <code>RefreshResult.requiresRestart()</code> returns <code>true</code>, and the change applies after a restart.</p>
 </div>
 <div class="admonitionblock warning">
 <table>
@@ -24070,10 +24091,52 @@ object EngineConfig:
 <i class="fa icon-warning" title="Warning"></i>
 </td>
 <td class="content">
-<a href="../api/io/micronaut/runtime/context/scope/Refreshable.html">@Refreshable</a> does not update a reference that has already been injected. A bean that received the configuration in its constructor — a singleton, for example — keeps the instance it was given, with the values it held at that time. Use interface-based configuration, or look the configuration bean up from the <a href="../api/io/micronaut/context/BeanContext.html">BeanContext</a> when you need it, if a long-lived bean must observe a refresh.
+A reference that you already hold is not updated. An object that keeps the configuration bean, or a singleton that received it, after the refresh still sees the old values. Use interface-based configuration if a long-lived object must observe a refresh through the reference it holds.
 </td>
 </tr>
 </table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="refreshableConfiguration">Do not add <code>@Refreshable</code> to configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Do not annotate a <a href="../api/io/micronaut/context/annotation/ConfigurationProperties.html">@ConfigurationProperties</a> or <a href="../api/io/micronaut/context/annotation/EachProperty.html">@EachProperty</a> bean with <a href="../api/io/micronaut/runtime/context/scope/Refreshable.html">@Refreshable</a>. Configuration beans already take part in a refresh. They do not get the proxy that other refreshable beans have, so the annotation can&#8217;t redirect an injected reference to a new instance. It only moves the bean to the refresh scope, where the refresh discards it instead of updating it:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration style</th>
+<th class="tableblock halign-left valign-top">After a refresh, without <code>@Refreshable</code></th>
+<th class="tableblock halign-left valign-top">After a refresh, with <code>@Refreshable</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Interface</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An injected reference returns the new values.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The same. The annotation has no benefit.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Constructor, including record classes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The singletons that received the bean are created again with a new instance, unless the change requires a restart.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The singletons that received the bean are kept, with the old values.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configurationProperties">Setters or fields</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A changed value is updated in place, so an injected reference returns it. For a removed property, see <a href="#configurationProperties">Configuration Properties</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The bean is not updated, so an injected reference returns the old values.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Use <a href="../api/io/micronaut/runtime/context/scope/Refreshable.html">@Refreshable</a> on the beans that use the configuration instead, if they compute state from it that a refresh must rebuild.</p>
 </div>
 </div>
 </div>
@@ -24146,7 +24209,7 @@ case class ValueAddedTaxConfiguration(
 </table>
 </div>
 <div class="paragraph">
-<p>Record classes are constructor-based configuration and behave exactly as described above with respect to a refresh, including when annotated with <a href="../api/io/micronaut/runtime/context/scope/Refreshable.html">@Refreshable</a>. Being <code>final</code> makes no difference here: no AOP proxy is generated for a <a href="../api/io/micronaut/context/annotation/ConfigurationProperties.html">@ConfigurationProperties</a> class in any case.</p>
+<p>Record classes are constructor-based configuration and behave exactly as described above with respect to a refresh.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -73779,11 +73842,15 @@ busy but there are still pending requests, a decision is made on whether to crea
 <code>max-pending-connections</code> (default: 4).</p>
 </li>
 <li>
-<p>For HTTP/1.1, the maximum number of connections may not exceed <code>max-concurrent-http1-connections</code> (no limit by
-default).</p>
+<p>For HTTP/1.1, the maximum number of connections may not exceed <code>max-concurrent-http1-connections</code> (default:
+1000).</p>
 </li>
 <li>
-<p>For HTTP/2.0, the maximum number of connections may not exceed <code>max-concurrent-http2-connections</code> (default: 1).</p>
+<p>For HTTP/2.0, the maximum number of connections may not exceed <code>max-concurrent-http2-connections</code> (default: 1).
+If the pool is enabled, a connection that takes no new requests but still has running ones does not count toward this
+limit. This happens, for example, when the server sends a GOAWAY frame, or when the client resets 50 streams on the
+connection within 30 seconds, because servers may close connections with too many resets. The deprecated <code>V4_0</code> pool
+does count such connections, and it does not react to stream resets.</p>
 </li>
 <li>
 <p>There will be at most as many pending connections as there are pending requests.</p>
