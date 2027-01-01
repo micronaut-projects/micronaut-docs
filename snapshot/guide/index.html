@@ -355,9 +355,11 @@
         
         <div class="toc-item" style="margin-left:10px" id="toc-item-reactiveServer"><a href="#reactiveServer"><strong>6.15</strong><span>Reactive HTTP Request Processing</span></a></div>
         
-        <div class="toc-item" style="margin-left:20px" id="toc-item-bodyAnnotation"><a href="#bodyAnnotation"><strong>6.15.1</strong><span>Using the @Body Annotation</span></a></div>
+        <div class="toc-item" style="margin-left:20px" id="toc-item-choosingReturnType"><a href="#choosingReturnType"><strong>6.15.1</strong><span>Choosing a Return Type</span></a></div>
         
-        <div class="toc-item" style="margin-left:20px" id="toc-item-reactiveResponses"><a href="#reactiveResponses"><strong>6.15.2</strong><span>Reactive Responses</span></a></div>
+        <div class="toc-item" style="margin-left:20px" id="toc-item-bodyAnnotation"><a href="#bodyAnnotation"><strong>6.15.2</strong><span>Using the @Body Annotation</span></a></div>
+        
+        <div class="toc-item" style="margin-left:20px" id="toc-item-reactiveResponses"><a href="#reactiveResponses"><strong>6.15.3</strong><span>Reactive Responses</span></a></div>
         
         <div class="toc-item" style="margin-left:10px" id="toc-item-asyncRequestBody"><a href="#asyncRequestBody"><strong>6.16</strong><span>Reading the Body Asynchronously</span></a></div>
         
@@ -36070,7 +36072,154 @@ class PersonController(
 </table>
 </div>
 
-<h2 id="bodyAnnotation"><a class="anchor" href="#bodyAnnotation"></a>6.15.1 Using the @Body Annotation</h2>
+<h2 id="choosingReturnType"><a class="anchor" href="#choosingReturnType"></a>6.15.1 Choosing a Return Type</h2>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpServer/reactiveServer/choosingReturnType.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="paragraph">
+<p>You don&#8217;t need a reactive framework to use Micronaut. Choose the return type by what the method does, and start with the simplest row that fits:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Recommended Types for Micronaut 5.3.5-SNAPSHOT</caption>
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 30%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">What the method does</th>
+<th class="tableblock halign-left valign-top">Recommended type</th>
+<th class="tableblock halign-left valign-top">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Calls blocking code, such as JDBC or JPA, or has no need for asynchronous code</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A plain type with <code>@ExecuteOn(TaskExecutors.BLOCKING)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The method runs off the event loop, so the code can block and stays simple. By default, the <code>blocking</code> executor uses virtual threads when they are available. See <a href="#virtualThreads">Virtual Threads</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns one result of an asynchronous call (Java, Groovy)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Part of the JDK, so it needs no dependency.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is asynchronous (Kotlin)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A <code>suspend</code> function, or <code>Flow</code> for a stream</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Part of the language&#8217;s own model. See <a href="#coroutines">Coroutines Support</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Streams many items, or combines several asynchronous calls</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://projectreactor.io/docs/core/release/api/reactor/core/publisher/Flux.html">Flux</a> and <a href="https://projectreactor.io/docs/core/release/api/reactor/core/publisher/Mono.html">Mono</a> from <a href="https://projectreactor.io">Project Reactor</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Backpressure, and operators to combine, time out and retry calls.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is in an application that already uses RxJava</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="http://reactivex.io/RxJava/2.x/javadoc/io/reactivex/Flowable.html">Flowable</a>, <a href="http://reactivex.io/RxJava/2.x/javadoc/io/reactivex/Single.html">Single</a> and the other RxJava 3 types</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported, so there is no need to migrate.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is part of the API of a library</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html">Publisher</a>, with <a href="../api/io/micronaut/core/async/annotation/SingleResult.html">SingleResult</a> when it emits one item</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Doesn&#8217;t impose a reactive framework on the users of the library.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>If you need a reactive framework and have no reason to prefer another one, use Project Reactor. The Micronaut HTTP server and client are built on it, so it is already on the runtime classpath of your application, and the examples in this guide use it.</p>
+</div>
+<div class="sect1">
+<h2 id="_how_the_types_compare">How the Types Compare</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 30%;">
+<col style="width: 10%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">Streams</th>
+<th class="tableblock halign-left valign-top">Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Plain type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Without <a href="../api/io/micronaut/scheduling/annotation/ExecuteOn.html">@ExecuteOn</a>, the method runs on the event loop by default and must not block.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CompletableFuture</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Few operators, and no backpressure because there is only one result.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Mono</code>, <code>Flux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut-reactor</code>, and <code>micronaut-reactor-http-client</code> for the Reactor variant of the low-level HTTP client</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Flux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Code that reads thread-local state in an operator needs <a href="#reactorContextPropagation">context propagation</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">RxJava 3 types</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>micronaut-rxjava3</code>, and <code>micronaut-rxjava3-http-client</code> for the RxJava variant of the low-level HTTP client</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Flowable</code>, <code>Observable</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Adds a second reactive framework next to Reactor. A <a href="../api/io/micronaut/http/annotation/Body.html">@Body</a> argument can be a <code>Flowable</code>, but not a <code>Single</code>, <code>Maybe</code> or <code>Observable</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>suspend</code>, <code>Flow</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kotlinx-coroutines-core</code>. <code>Flow</code> also needs <code>micronaut-kotlin-runtime</code> and <code>kotlinx-coroutines-reactive</code>, see <a href="#coroutines">Coroutines Support</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Flow</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kotlin only. A <code>suspend</code> function can&#8217;t return a <code>Flow</code> or another reactive type. A <a href="../api/io/micronaut/http/annotation/Body.html">@Body</a> argument can&#8217;t be a <code>Flow</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+Add the module of the framework you use, even if the application compiles without it. Without <code>micronaut-rxjava3</code>, a controller that returns a <code>Single</code> doesn&#8217;t send its value: with Jackson Databind, the response is <code>200 OK</code> with the body <code>[{}]</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_blocking_code">Blocking Code</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A reactive return type doesn&#8217;t make blocking code asynchronous. The Micronaut framework calls the method and subscribes to its result on the event loop, so blocking code in a method that returns a <code>Mono</code>, a <code>Single</code> or a <code>CompletableFuture</code> blocks the event loop too. Move that code to another thread with <a href="../api/io/micronaut/scheduling/annotation/ExecuteOn.html">@ExecuteOn</a>, as shown in <a href="#reactiveServer">Reactive HTTP Request Processing</a>.</p>
+</div>
+<div class="paragraph">
+<p>If a method only wraps blocking calls in a reactive type, return a plain type and use <code>@ExecuteOn(TaskExecutors.BLOCKING)</code> instead. A reactive type pays off when the libraries the method calls are non-blocking, for example the Micronaut HTTP client or a reactive database driver.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mixing_types">Mixing Types</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An application can use different types in different methods. A client and the controller it calls don&#8217;t have to use the same type either, because the type isn&#8217;t visible in the HTTP response: one that emits a single item, such as <code>Mono</code>, <code>Single</code> or <code>CompletableFuture</code>, gives the same response as the plain type. A type that can emit many items, such as <code>Flux</code>, is sent as a JSON array when the response is <code>application/json</code> and the items are values to encode. Raw chunks, such as <code>byte[]</code>, are sent one after the other as they are.</p>
+</div>
+</div>
+</div>
+
+<h2 id="bodyAnnotation"><a class="anchor" href="#bodyAnnotation"></a>6.15.2 Using the @Body Annotation</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpServer/reactiveServer/bodyAnnotation.adoc"'>
@@ -36373,7 +36522,7 @@ Body arguments of types that do not require conversion cause the Micronaut frame
 </table>
 </div>
 
-<h2 id="reactiveResponses"><a class="anchor" href="#reactiveResponses"></a>6.15.2 Reactive Responses</h2>
+<h2 id="reactiveResponses"><a class="anchor" href="#reactiveResponses"></a>6.15.3 Reactive Responses</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/httpServer/reactiveServer/reactiveResponses.adoc"'>
@@ -69846,10 +69995,10 @@ Notice in the above example we override the <code>save</code> method. This is ne
 </tbody>
 </table>
 <div class="paragraph">
-<p>Generally, any reactive type that can be converted to the <a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html">Publisher</a> interface is supported as a return type, including (but not limited to) the reactive types defined by RxJava 1.x, RxJava 2.x, and Reactor 3.x.</p>
+<p>Generally, any reactive type that can be converted to the <a href="http://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/org/reactivestreams/Publisher.html">Publisher</a> interface is supported as a return type, including (but not limited to) the types defined by Reactor and RxJava 3. RxJava types need the <code>micronaut-rxjava3</code> module.</p>
 </div>
 <div class="paragraph">
-<p>Returning <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a> instances is also supported. Note that returning any other type <em>results in a blocking request</em> and is not recommended other than for testing.</p>
+<p>Returning <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a> or <code>CompletionStage</code> is also supported and doesn&#8217;t block, and neither does a Kotlin <code>suspend</code> function. A method with a synchronous return type, such as <code>String</code> or a POJO, <em>results in a blocking request</em>. Only call such a method from a thread that may block, for example in a controller method annotated with <code>@ExecuteOn(TaskExecutors.BLOCKING)</code>, and never from an event loop thread.</p>
 </div>
 
 <h2 id="clientParameters"><a class="anchor" href="#clientParameters"></a>7.6.1 Customizing Parameter Binding</h2>
@@ -81586,6 +81735,9 @@ micronaut.dev.test.filter=com.example.*Test</code></pre>
 
 <div class="paragraph">
 <p><a href="https://projectreactor.io">Project Reactor</a> is used internally by Micronaut. However, to use Reactor or other reactive libraries (e.g. RxJava) types in your controller and/or HTTP Client methods you need to include dependencies.</p>
+</div>
+<div class="paragraph">
+<p>If you have no reason to prefer another library, use Reactor. See <a href="#choosingReturnType">Choosing a Return Type</a> for how the options compare.</p>
 </div>
 
 <h2 id="reactor"><a class="anchor" href="#reactor"></a>15.1.1 Reactor Support</h2>
