@@ -61047,7 +61047,36 @@ cross-origin-resource-policy = "same-origin"</code></pre>
 
 
 <div class="paragraph">
-<p>The Micronaut framework supports CORS (<a href="https://www.w3.org/TR/cors/">Cross Origin Resource Sharing</a>) out of the box. By default, CORS requests are rejected.</p>
+<p>The Micronaut framework supports CORS (<a href="https://www.w3.org/TR/cors/">Cross Origin Resource Sharing</a>) out of the box. By default, no other origin is granted access.</p>
+</div>
+<div class="paragraph">
+<p>The <code>micronaut.server.cors.enabled</code> property decides whether <a href="#corsConfiguration">the configurations</a> in <code>micronaut.server.cors.configurations</code> are used:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>false</code> (the default): they are ignored, even if they name the origin of the request. Unless a <code>@CrossOrigin</code> annotation allows the origin, the responses have no <code>Access-Control-Allow-Origin</code> header, so a browser does not let a page of another origin read them, and preflight requests are not granted.</p>
+</li>
+<li>
+<p><code>true</code>: they apply to every route, and the origins they allow are granted access. If there are no <code>configurations</code>, see <a href="#corsConfiguration">CORS via Configuration</a> for which origins are allowed.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The property does not turn the following on or off:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <a href="../api/io/micronaut/http/server/cors/CrossOrigin.html">@CrossOrigin</a> annotation grants access to the routes it is on; see <a href="#annotationBasedCors">Annotation-based CORS Configuration</a>.</p>
+</li>
+<li>
+<p>The protection of <code>localhost</code> answers a request to <code>localhost</code> or another loopback address with <code>403 Forbidden</code> if its <code>Origin</code> is not local. This is why a request you send to your own machine with the <code>Origin</code> of another site is rejected with CORS disabled, and also with CORS enabled for any origin. To grant the origin access, set <code>enabled: true</code> and allow it by name or regular expression. Setting <code>micronaut.server.cors.localhost-pass-through</code> to <code>true</code> turns the protection off for every origin, but does not grant any of them access to the responses.</p>
+</li>
+<li>
+<p>The origin check answers other requests with <code>403 Forbidden</code>, such as those from other origins to the management endpoints; see <a href="#corsOriginCheck">Requests from Other Origins</a>.</p>
+</li>
+</ul>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -61582,6 +61611,7 @@ Use the <code>allowed-origins-regex</code> configuration judiciously. You may ac
 <div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.server.cors.enabled=true
+micronaut.server.cors.configurations.web.allowed-origins[0]=https://app.example.com
 micronaut.server.cors.configurations.web.allowed-methods[0]=POST
 micronaut.server.cors.configurations.web.allowed-methods[1]=PUT</code></pre>
 </div>
@@ -61594,6 +61624,8 @@ micronaut.server.cors.configurations.web.allowed-methods[1]=PUT</code></pre>
       enabled: true
       configurations:
         web:
+          allowed-origins:
+            - https://app.example.com
           allowed-methods:
             - POST
             - PUT</code></pre>
@@ -61605,6 +61637,7 @@ micronaut.server.cors.configurations.web.allowed-methods[1]=PUT</code></pre>
 enabled = true
 
 [micronaut.server.cors.configurations.web]
+allowed-origins = ["https://app.example.com"]
 allowed-methods = ["POST", "PUT"]</code></pre>
 </div>
 </div>
@@ -61616,6 +61649,7 @@ allowed-methods = ["POST", "PUT"]</code></pre>
       enabled = true
       configurations {
         web {
+          allowedOrigins = ["https://app.example.com"]
           allowedMethods = ["POST", "PUT"]
         }
       }
@@ -61633,6 +61667,7 @@ allowed-methods = ["POST", "PUT"]</code></pre>
         enabled = true
         configurations {
           web {
+            allowed-origins = ["https://app.example.com"]
             allowed-methods = ["POST", "PUT"]
           }
         }
@@ -61651,6 +61686,7 @@ allowed-methods = ["POST", "PUT"]</code></pre>
         "enabled": true,
         "configurations": {
           "web": {
+            "allowed-origins": ["https://app.example.com"],
             "allowed-methods": ["POST", "PUT"]
           }
         }
@@ -61684,6 +61720,7 @@ allowed-methods = ["POST", "PUT"]</code></pre>
 <div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.server.cors.enabled=true
+micronaut.server.cors.configurations.web.allowed-origins[0]=https://app.example.com
 micronaut.server.cors.configurations.web.allowed-headers[0]=Content-Type
 micronaut.server.cors.configurations.web.allowed-headers[1]=Authorization</code></pre>
 </div>
@@ -61696,6 +61733,8 @@ micronaut.server.cors.configurations.web.allowed-headers[1]=Authorization</code>
       enabled: true
       configurations:
         web:
+          allowed-origins:
+            - https://app.example.com
           allowed-headers:
             - Content-Type
             - Authorization</code></pre>
@@ -61707,6 +61746,7 @@ micronaut.server.cors.configurations.web.allowed-headers[1]=Authorization</code>
 enabled = true
 
 [micronaut.server.cors.configurations.web]
+allowed-origins = ["https://app.example.com"]
 allowed-headers = ["Content-Type", "Authorization"]</code></pre>
 </div>
 </div>
@@ -61718,6 +61758,7 @@ allowed-headers = ["Content-Type", "Authorization"]</code></pre>
       enabled = true
       configurations {
         web {
+          allowedOrigins = ["https://app.example.com"]
           allowedHeaders = ["Content-Type", "Authorization"]
         }
       }
@@ -61735,6 +61776,7 @@ allowed-headers = ["Content-Type", "Authorization"]</code></pre>
         enabled = true
         configurations {
           web {
+            allowed-origins = ["https://app.example.com"]
             allowed-headers = ["Content-Type", "Authorization"]
           }
         }
@@ -61753,6 +61795,7 @@ allowed-headers = ["Content-Type", "Authorization"]</code></pre>
         "enabled": true,
         "configurations": {
           "web": {
+            "allowed-origins": ["https://app.example.com"],
             "allowed-headers": ["Content-Type", "Authorization"]
           }
         }
@@ -61795,6 +61838,7 @@ A page of another site cannot send the headers that <a href="#hostResolution">Ho
 <div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.server.cors.enabled=true
+micronaut.server.cors.configurations.web.allowed-origins[0]=https://app.example.com
 micronaut.server.cors.configurations.web.exposed-headers[0]=Content-Type
 micronaut.server.cors.configurations.web.exposed-headers[1]=Authorization</code></pre>
 </div>
@@ -61807,6 +61851,8 @@ micronaut.server.cors.configurations.web.exposed-headers[1]=Authorization</code>
       enabled: true
       configurations:
         web:
+          allowed-origins:
+            - https://app.example.com
           exposed-headers:
             - Content-Type
             - Authorization</code></pre>
@@ -61818,6 +61864,7 @@ micronaut.server.cors.configurations.web.exposed-headers[1]=Authorization</code>
 enabled = true
 
 [micronaut.server.cors.configurations.web]
+allowed-origins = ["https://app.example.com"]
 exposed-headers = ["Content-Type", "Authorization"]</code></pre>
 </div>
 </div>
@@ -61829,6 +61876,7 @@ exposed-headers = ["Content-Type", "Authorization"]</code></pre>
       enabled = true
       configurations {
         web {
+          allowedOrigins = ["https://app.example.com"]
           exposedHeaders = ["Content-Type", "Authorization"]
         }
       }
@@ -61846,6 +61894,7 @@ exposed-headers = ["Content-Type", "Authorization"]</code></pre>
         enabled = true
         configurations {
           web {
+            allowed-origins = ["https://app.example.com"]
             exposed-headers = ["Content-Type", "Authorization"]
           }
         }
@@ -61864,6 +61913,7 @@ exposed-headers = ["Content-Type", "Authorization"]</code></pre>
         "enabled": true,
         "configurations": {
           "web": {
+            "allowed-origins": ["https://app.example.com"],
             "exposed-headers": ["Content-Type", "Authorization"]
           }
         }
@@ -61894,6 +61944,7 @@ exposed-headers = ["Content-Type", "Authorization"]</code></pre>
 <div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.server.cors.enabled=true
+micronaut.server.cors.configurations.web.allowed-origins[0]=https://app.example.com
 micronaut.server.cors.configurations.web.allow-credentials=true</code></pre>
 </div>
 </div>
@@ -61905,6 +61956,8 @@ micronaut.server.cors.configurations.web.allow-credentials=true</code></pre>
       enabled: true
       configurations:
         web:
+          allowed-origins:
+            - https://app.example.com
           allow-credentials: true</code></pre>
 </div>
 </div>
@@ -61914,6 +61967,7 @@ micronaut.server.cors.configurations.web.allow-credentials=true</code></pre>
 enabled = true
 
 [micronaut.server.cors.configurations.web]
+allowed-origins = ["https://app.example.com"]
 allow-credentials = true</code></pre>
 </div>
 </div>
@@ -61925,6 +61979,7 @@ allow-credentials = true</code></pre>
       enabled = true
       configurations {
         web {
+          allowedOrigins = ["https://app.example.com"]
           allowCredentials = true
         }
       }
@@ -61942,6 +61997,7 @@ allow-credentials = true</code></pre>
         enabled = true
         configurations {
           web {
+            allowed-origins = ["https://app.example.com"]
             allow-credentials = true
           }
         }
@@ -61960,6 +62016,7 @@ allow-credentials = true</code></pre>
         "enabled": true,
         "configurations": {
           "web": {
+            "allowed-origins": ["https://app.example.com"],
             "allow-credentials": true
           }
         }
@@ -61990,6 +62047,7 @@ allow-credentials = true</code></pre>
 <div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.server.cors.enabled=true
+micronaut.server.cors.configurations.web.allowed-origins[0]=https://app.example.com
 micronaut.server.cors.configurations.web.allow-private-network=false</code></pre>
 </div>
 </div>
@@ -62001,6 +62059,8 @@ micronaut.server.cors.configurations.web.allow-private-network=false</code></pre
       enabled: true
       configurations:
         web:
+          allowed-origins:
+            - https://app.example.com
           allow-private-network: false</code></pre>
 </div>
 </div>
@@ -62010,6 +62070,7 @@ micronaut.server.cors.configurations.web.allow-private-network=false</code></pre
 enabled = true
 
 [micronaut.server.cors.configurations.web]
+allowed-origins = ["https://app.example.com"]
 allow-private-network = false</code></pre>
 </div>
 </div>
@@ -62021,6 +62082,7 @@ allow-private-network = false</code></pre>
       enabled = true
       configurations {
         web {
+          allowedOrigins = ["https://app.example.com"]
           allowPrivateNetwork = false
         }
       }
@@ -62038,6 +62100,7 @@ allow-private-network = false</code></pre>
         enabled = true
         configurations {
           web {
+            allowed-origins = ["https://app.example.com"]
             allow-private-network = false
           }
         }
@@ -62056,6 +62119,7 @@ allow-private-network = false</code></pre>
         "enabled": true,
         "configurations": {
           "web": {
+            "allowed-origins": ["https://app.example.com"],
             "allow-private-network": false
           }
         }
@@ -62086,6 +62150,7 @@ allow-private-network = false</code></pre>
 <div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.server.cors.enabled=true
+micronaut.server.cors.configurations.web.allowed-origins[0]=https://app.example.com
 micronaut.server.cors.configurations.web.max-age=3600</code></pre>
 </div>
 </div>
@@ -62097,6 +62162,8 @@ micronaut.server.cors.configurations.web.max-age=3600</code></pre>
       enabled: true
       configurations:
         web:
+          allowed-origins:
+            - https://app.example.com
           max-age: 3600 # 1 hour</code></pre>
 </div>
 </div>
@@ -62106,6 +62173,7 @@ micronaut.server.cors.configurations.web.max-age=3600</code></pre>
 enabled = true
 
 [micronaut.server.cors.configurations.web]
+allowed-origins = ["https://app.example.com"]
 max-age = 3600</code></pre>
 </div>
 </div>
@@ -62117,6 +62185,7 @@ max-age = 3600</code></pre>
       enabled = true
       configurations {
         web {
+          allowedOrigins = ["https://app.example.com"]
           maxAge = 3600
         }
       }
@@ -62134,6 +62203,7 @@ max-age = 3600</code></pre>
         enabled = true
         configurations {
           web {
+            allowed-origins = ["https://app.example.com"]
             max-age = 3600
           }
         }
@@ -62152,6 +62222,7 @@ max-age = 3600</code></pre>
         "enabled": true,
         "configurations": {
           "web": {
+            "allowed-origins": ["https://app.example.com"],
             "max-age": 3600
           }
         }
