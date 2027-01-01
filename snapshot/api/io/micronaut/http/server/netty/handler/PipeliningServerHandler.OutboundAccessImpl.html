@@ -364,13 +364,16 @@ response was written completely.</div>
 earlier requests on this HTTP/1.1 connection are written, e.g. to switch the connection to
 another protocol. No later response is written after the action: the connection belongs to
 it. If the connection goes away before it is the turn of this request, or the server is
-shutting down by then, the discard callback runs instead. HTTP/2 runs the action right away.</div>
+shutting down by then, the discard callback runs instead. If the action throws, the
+connection is closed and the discard callback runs too, so it must not repeat what the action
+already cleaned up. HTTP/2 runs the action right away, never the callback, and an exception
+of the action goes to the caller.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="OutboundAccess.html#runInResponseOrder(java.lang.Runnable,java.lang.Runnable)">runInResponseOrder</a></code>&nbsp;in interface&nbsp;<code><a href="OutboundAccess.html" title="interface in io.micronaut.http.server.netty.handler">OutboundAccess</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>action</code> - The action, run on the event loop</dd>
-<dd><code>discard</code> - Runs instead of the action when the action cannot run</dd>
+<dd><code>discard</code> - Runs instead of the action when the action cannot run, or after an action that threw</dd>
 </dl>
 </div>
 </section>
