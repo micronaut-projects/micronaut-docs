@@ -66795,6 +66795,431 @@ ReactorHttpClient httpClient;</code></pre>
 </div>
 </div>
 <div class="sect2">
+<h3 id="_restricting_destination_addresses">Restricting destination addresses</h3>
+<div class="paragraph">
+<p>Clients that fetch user-supplied URLs can restrict the addresses they connect to with an <a href="../api/io/micronaut/http/client/HttpClientAddressPolicy.html">HttpClientAddressPolicy</a>.
+Set it on the client configuration before creating the client:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A client restricted to public addresses</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">DefaultHttpClientConfiguration configuration = new DefaultHttpClientConfiguration();
+configuration.setAddressPolicy(HttpClientAddressPolicy.publicAddresses()); // <b class="conum">(1)</b>
+HttpClient client = HttpClient.create(url, configuration);</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A client restricted to public addresses</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">val configuration = DefaultHttpClientConfiguration()
+configuration.addressPolicy = HttpClientAddressPolicy.publicAddresses() // <b class="conum">(1)</b>
+val client = HttpClient.create(url, configuration)</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A client restricted to public addresses</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">DefaultHttpClientConfiguration configuration = new DefaultHttpClientConfiguration()
+configuration.addressPolicy = HttpClientAddressPolicy.publicAddresses() // <b class="conum">(1)</b>
+HttpClient client = HttpClient.create(url, configuration)</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td><code>HttpClientAddressPolicy.publicAddresses()</code> refuses a destination if any of its addresses is private, loopback, link-local or otherwise not public.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The Netty client checks every address returned by the resolver and refuses the entire destination if any address is forbidden.
+It connects to the first checked address of that lookup and keeps the original host for TLS verification and the HTTP authority.
+The check runs for every new connection, including IP literals, new redirect targets and WebSocket connections.
+A request that reuses a connection does not repeat the lookup.
+The client reads the policy once when it is created, so changing it afterwards does not affect existing clients.</p>
+</div>
+<div class="paragraph">
+<p>The policy can only be set in code: a value for <code>micronaut.http.client.address-policy</code> in the configuration is ignored.
+Do not set it on the default client configuration bean, because every client that uses that configuration would then be restricted, including clients that call internal services.
+Give the clients that fetch external resources a configuration of their own instead:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A client configuration restricted to public addresses</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Singleton
+public class ExternalHttpClientConfiguration extends HttpClientConfiguration {
+    private final ConnectionPoolConfiguration connectionPoolConfiguration;
+
+    public ExternalHttpClientConfiguration(DefaultHttpClientConfiguration defaults) {
+        super(defaults); // <b class="conum">(1)</b>
+        this.connectionPoolConfiguration = defaults.getConnectionPoolConfiguration();
+        setAddressPolicy(HttpClientAddressPolicy.publicAddresses()); // <b class="conum">(2)</b>
+    }
+
+    @Override
+    public ConnectionPoolConfiguration getConnectionPoolConfiguration() {
+        return connectionPoolConfiguration;
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A client configuration restricted to public addresses</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">@Singleton
+class ExternalHttpClientConfiguration(defaults: DefaultHttpClientConfiguration) : HttpClientConfiguration(defaults) { // <b class="conum">(1)</b>
+    private val connectionPoolConfiguration = defaults.connectionPoolConfiguration
+
+    init {
+        addressPolicy = HttpClientAddressPolicy.publicAddresses() // <b class="conum">(2)</b>
+    }
+
+    override fun getConnectionPoolConfiguration(): ConnectionPoolConfiguration = connectionPoolConfiguration
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A client configuration restricted to public addresses</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">@Singleton
+class ExternalHttpClientConfiguration extends HttpClientConfiguration {
+    private final ConnectionPoolConfiguration connectionPoolConfiguration
+
+    ExternalHttpClientConfiguration(DefaultHttpClientConfiguration defaults) {
+        super(defaults) // <b class="conum">(1)</b>
+        this.connectionPoolConfiguration = defaults.connectionPoolConfiguration
+        addressPolicy = HttpClientAddressPolicy.publicAddresses() // <b class="conum">(2)</b>
+    }
+
+    @Override
+    ConnectionPoolConfiguration getConnectionPoolConfiguration() {
+        connectionPoolConfiguration
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Copy the settings of the default client, such as <code>micronaut.http.client.read-timeout</code>, so that only the policy differs.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Restrict the destinations of the clients that use this configuration.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The copied settings must not include <code>proxy-type</code>, <code>proxy-address</code>, <code>proxy-selector</code>, <code>h3</code> in <code>alpn-modes</code>, <code>follow-alt-svc</code>, or the <code>NOOP</code> <code>dns-resolution-mode</code> without an <code>address-resolver-group-name</code>: the client refuses them when it is created, which for a lazy bean is the first request that needs it.
+To find such a combination at startup instead, inject the restricted client into a <code>@Context</code> bean.</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Injecting a restricted HTTP client</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Singleton
+public class ExternalFetcher {
+    private static final Logger LOG = LoggerFactory.getLogger(ExternalFetcher.class);
+
+    private final HttpClient httpClient;
+
+    public ExternalFetcher(@Client(configuration = ExternalHttpClientConfiguration.class) HttpClient httpClient) { // <b class="conum">(1)</b>
+        this.httpClient = httpClient;
+    }
+
+    public String fetch(String url) {
+        try {
+            return httpClient.toBlocking().retrieve(url);
+        } catch (HttpClientException e) {
+            LOG.warn("Fetching a URL from {} failed with {}", URI.create(url).getHost(), e.getClass().getSimpleName()); // <b class="conum">(2)</b>
+            throw new HttpStatusException(HttpStatus.BAD_GATEWAY, "The URL could not be fetched");
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Injecting a restricted HTTP client</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">@Singleton
+class ExternalFetcher(
+    @Client(configuration = ExternalHttpClientConfiguration::class) private val httpClient: HttpClient // <b class="conum">(1)</b>
+) {
+    fun fetch(url: String): String =
+        try {
+            httpClient.toBlocking().retrieve(url)
+        } catch (e: HttpClientException) {
+            LOG.warn("Fetching a URL from {} failed with {}", URI.create(url).host, e.javaClass.simpleName) // <b class="conum">(2)</b>
+            throw HttpStatusException(HttpStatus.BAD_GATEWAY, "The URL could not be fetched")
+        }
+
+    private companion object {
+        val LOG = LoggerFactory.getLogger(ExternalFetcher::class.java)
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Injecting a restricted HTTP client</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">@Singleton
+class ExternalFetcher {
+    private static final Logger LOG = LoggerFactory.getLogger(ExternalFetcher)
+
+    private final HttpClient httpClient
+
+    ExternalFetcher(@Client(configuration = ExternalHttpClientConfiguration) HttpClient httpClient) { // <b class="conum">(1)</b>
+        this.httpClient = httpClient
+    }
+
+    String fetch(String url) {
+        try {
+            return httpClient.toBlocking().retrieve(url)
+        } catch (HttpClientException e) {
+            LOG.warn('Fetching a URL from {} failed with {}', URI.create(url).host, e.class.simpleName) // <b class="conum">(2)</b>
+            throw new HttpStatusException(HttpStatus.BAD_GATEWAY, 'The URL could not be fetched')
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The <code>configuration</code> member selects the restricted configuration. It works the same way for a declarative client interface annotated with <code>@Client</code>.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Log the failure at a level that your production logging keeps, and return one generic error. The URL and the exception message can contain sensitive data, so the example logs only the host and the type of the failure. The client logs refusals only at <code>DEBUG</code> level, so this line is what makes repeated refusals visible.</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Do not return the failure of a refused, unknown or unreachable destination to the party that supplied the URL.
+The failures differ, so the difference reveals which internal host names exist.
+Return one generic error for every failed fetch and log the failure without the full URL, as the example above does.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>You can supply your own policy to enforce additional restrictions on hosts, ports and IP ranges.
+The public preset allows any port, so for user-supplied URLs also restrict the ports, as in the following example.
+To keep the public preset, delegate to it:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Adding restrictions to the public preset</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">HttpClientAddressPolicy port443Only = (host, port, addresses) -&gt; {
+    if (port != 443) {
+        throw new HttpClientException("Only port 443 is allowed"); // <b class="conum">(1)</b>
+    }
+    HttpClientAddressPolicy.publicAddresses().validate(host, port, addresses); // <b class="conum">(2)</b>
+};</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Adding restrictions to the public preset</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">val port443Only = HttpClientAddressPolicy { host, port, addresses -&gt;
+    if (port != 443) {
+        throw HttpClientException("Only port 443 is allowed") // <b class="conum">(1)</b>
+    }
+    HttpClientAddressPolicy.publicAddresses().validate(host, port, addresses) // <b class="conum">(2)</b>
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Adding restrictions to the public preset</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">HttpClientAddressPolicy port443Only = { String host, int port, List&lt;InetAddress&gt; addresses -&gt;
+    if (port != 443) {
+        throw new HttpClientException('Only port 443 is allowed') // <b class="conum">(1)</b>
+    }
+    HttpClientAddressPolicy.publicAddresses().validate(host, port, addresses) // <b class="conum">(2)</b>
+} as HttpClientAddressPolicy</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Any exception refuses the connection and fails the request with it.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Apply the public preset to the remaining destinations.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The policy receives the port but not the URI scheme, so the example restricts the port, not the protocol: a plain HTTP URL can name port 443.
+To require HTTPS, check the scheme of the URL before you send the request, and disable redirects or check the scheme of each redirect target as well.</p>
+</div>
+<div class="paragraph">
+<p>The client calls the policy on an event loop thread, so it must not block.
+It passes the host as it appears in the URI, so an IPv6 literal keeps its brackets.
+The Netty client logs each refusal at <code>DEBUG</code> level in the <code>io.micronaut.http.client.netty</code> package, with the addresses of the lookup. The exception does not name them.</p>
+</div>
+<div class="paragraph">
+<p>The built-in policy cannot detect addresses routed internally by your network.
+It refuses only the well-known NAT64 prefixes <code>64:ff9b::/96</code> and <code>64:ff9b:1::/48</code>, so on an IPv6-only network that uses DNS64 it refuses every destination that only has an IPv4 address.
+If your network uses a NAT64 or SIIT prefix of its own, or runs in a cloud whose internal services use public addresses, refuse those ranges in your own policy and delegate to the preset.
+Validate URLs separately and restrict outbound network access as appropriate.</p>
+</div>
+<div class="paragraph">
+<p>Address lookups run on up to 8 worker threads per client, and up to 64 more lookups wait for a free worker.
+A new connection fails at once when that queue is full, and the client logs a warning at most once a minute, with the number of lookups refused since the previous warning.
+A lookup that waits longer than <code>pool.acquire-timeout</code>, or the connect timeout when no acquire timeout is set, fails without running, so lookups for requests that already gave up do not hold the workers.
+When neither timeout is set to a positive duration, the limit is 30 seconds.
+Each client with a policy has its own workers: share one restricted client rather than creating one per tenant or per request.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+The default resolver blocks a worker for the full system DNS timeout when a name server does not answer, so a few host names under such a domain occupy every worker and the client refuses new connections to other hosts. For clients that fetch user-supplied URLs, use a resolver that does not block and has a short query timeout.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To use the asynchronous Netty DNS resolver, add the dependency:</p>
+</div>
+<div class="paragraph">
+<p>        <div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="gradle">implementation(<span class="hljs-string">"io.netty:netty-resolver-dns")</span></code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="maven">&lt;dependency&gt;
+    &lt;groupId&gt;io.netty&lt;/groupId&gt;
+    &lt;artifactId&gt;netty-resolver-dns&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="pyronaut">[tool.pyronaut.dependencies]
+runtime = [
+    <span class="hljs-string">"io.netty:netty-resolver-dns"</span>,
+]</code></pre>
+</div>
+</div>
+</p>
+</div>
+<div class="paragraph">
+<p>Then define the resolver as a bean:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A resolver that does not block, with a query timeout</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Factory
+public class ExternalResolverFactory {
+
+    @Singleton
+    @Named("external-dns") // <b class="conum">(1)</b>
+    @Bean(preDestroy = "close") // <b class="conum">(2)</b>
+    AddressResolverGroup&lt;InetSocketAddress&gt; externalDnsResolver(
+            EventLoopGroupFactory eventLoopGroupFactory,
+            @Named(EventLoopGroupConfiguration.DEFAULT) @Nullable EventLoopGroupConfiguration eventLoops) {
+        EventLoopGroupConfiguration transport = eventLoops != null ? eventLoops : new DefaultEventLoopGroupConfiguration();
+        return new DnsAddressResolverGroup(new DnsNameResolverBuilder()
+            .datagramChannelFactory(() -&gt; (DatagramChannel) eventLoopGroupFactory.channelInstance(NettyChannelType.DATAGRAM_SOCKET, transport)) // <b class="conum">(3)</b>
+            .queryTimeoutMillis(2000) // <b class="conum">(4)</b>
+            .maxQueriesPerResolve(4));
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A resolver that does not block, with a query timeout</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">@Factory
+class ExternalResolverFactory {
+
+    @Singleton
+    @Named("external-dns") // <b class="conum">(1)</b>
+    @Bean(preDestroy = "close") // <b class="conum">(2)</b>
+    fun externalDnsResolver(
+        eventLoopGroupFactory: EventLoopGroupFactory,
+        @Named(EventLoopGroupConfiguration.DEFAULT) eventLoops: EventLoopGroupConfiguration?
+    ): AddressResolverGroup&lt;InetSocketAddress&gt; {
+        val transport = eventLoops ?: DefaultEventLoopGroupConfiguration()
+        return DnsAddressResolverGroup(DnsNameResolverBuilder()
+            .datagramChannelFactory { eventLoopGroupFactory.channelInstance(NettyChannelType.DATAGRAM_SOCKET, transport) as DatagramChannel } // <b class="conum">(3)</b>
+            .queryTimeoutMillis(2000) // <b class="conum">(4)</b>
+            .maxQueriesPerResolve(4))
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">A resolver that does not block, with a query timeout</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">@Factory
+class ExternalResolverFactory {
+
+    @Singleton
+    @Named('external-dns') // <b class="conum">(1)</b>
+    @Bean(preDestroy = 'close') // <b class="conum">(2)</b>
+    AddressResolverGroup&lt;InetSocketAddress&gt; externalDnsResolver(
+            EventLoopGroupFactory eventLoopGroupFactory,
+            @Named(EventLoopGroupConfiguration.DEFAULT) @Nullable EventLoopGroupConfiguration eventLoops) {
+        EventLoopGroupConfiguration transport = eventLoops ?: new DefaultEventLoopGroupConfiguration()
+        new DnsAddressResolverGroup(new DnsNameResolverBuilder()
+                .datagramChannelFactory({ (DatagramChannel) eventLoopGroupFactory.channelInstance(NettyChannelType.DATAGRAM_SOCKET, transport) } as ChannelFactory&lt;DatagramChannel&gt;) // <b class="conum">(3)</b>
+                .queryTimeoutMillis(2000) // <b class="conum">(4)</b>
+                .maxQueriesPerResolve(4))
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Select the resolver in the restricted client configuration with <code>setAddressResolverGroupName("external-dns")</code>, or with <code>address-resolver-group-name: external-dns</code> for a configuration bound from properties.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>The client does not close a resolver that it did not create.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>Create the UDP channels with the transport of the default event loop group, which the clients use unless <code>event-loop-group</code> selects another one.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>Fail a lookup after 2 seconds instead of the system DNS timeout.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The policy requires direct TCP connections with DNS resolution.
+Netty rejects proxies, HTTP/3, following Alt-Svc and disabled resolution when a policy is set.
+A <code>NettyClientCustomizer</code> cannot change the resolver or the remote address of the bootstrap while a policy is set. A pipeline handler that a customizer adds and that intercepts <code>connect</code> is not covered.
+An application whose only route to the internet is a proxy cannot use a policy.
+The JDK HTTP client rejects a configured policy when the client is created, because it cannot pin the validated destination address. An application that only has <code>micronaut-http-client-jdk</code> therefore needs <code>micronaut-http-client</code> to use a policy.
+Keep the versions of the HTTP client modules aligned, for example with the Micronaut BOM: a <code>micronaut-http-client-jdk</code> older than the policy does not know it and ignores it.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_connection_pooling_and_http2">Connection Pooling and HTTP/2</h3>
 <div class="paragraph">
 <p>Connections using normal HTTP (without TLS/SSL) use HTTP/1.1. This can be configured using the <code>plaintext-mode</code> configuration option.</p>
