@@ -66469,6 +66469,90 @@ read-timeout = "5s"</code></pre>
 </div>
 </div>
 <div class="sect2">
+<h3 id="_copying_client_settings">Copying client settings</h3>
+<div class="paragraph">
+<p>To customize one programmatic client while keeping the application defaults intact, call <code>copy()</code> on the injected <a href="../api/io/micronaut/http/client/HttpClientConfiguration.html">HttpClientConfiguration</a>, change the copy, and create a client from it. Inside an application, create the client with <code>BeanContext.createBean(HttpClient.class, LoadBalancer.fixed(url), configuration)</code>, so that it uses the application&#8217;s event loop group:</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">HttpClientConfiguration configuration = defaults.copy(); // defaults: the injected HttpClientConfiguration
+configuration.setFollowRedirects(false);
+configuration.getConnectionPoolConfiguration().setEnabled(false);
+configuration.setProxyType(Proxy.Type.DIRECT);
+configuration.setProxyAddress(null);
+configuration.setProxySelector(null);
+// create the client once and reuse it; beanContext: the injected BeanContext
+try (HttpClient client = beanContext.createBean(HttpClient.class, LoadBalancer.fixed(url), configuration)) {
+    HttpResponse&lt;String&gt; response = client.toBlocking().exchange(HttpRequest.GET("/copy/redirect"), String.class);
+    assertEquals(HttpStatus.SEE_OTHER, response.getStatus());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The load balancer argument is required: <code>createBean</code> cannot create a client from a configuration alone. Outside an application, use <code>HttpClient.create(URL, HttpClientConfiguration)</code>, which starts an event loop group of its own and waits for it to shut down when the client is closed. Either way, create the client once and reuse it, rather than creating one for each request, which repeats the connection handshakes every time.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+A client created through the bean context runs the application&#8217;s client filters that are not limited to a service id, and the registered Netty client customizers. If the client calls hosts you do not control, make sure that no such filter adds credentials or other sensitive headers: limit those filters with a <code>serviceId</code>, or create the client with <code>HttpClient.create</code>, which runs no application filters.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To connect without a proxy, as in the example, set the proxy type to <code>DIRECT</code> and clear both the proxy address and the proxy selector: a <code>DIRECT</code> proxy type with an address fails to connect.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+This applies to the Netty client only. The JDK client ignores the proxy type and the proxy selector: without a proxy address it uses the default <code>ProxySelector</code> of the JVM, so the <code>http.proxyHost</code> and <code>https.proxyHost</code> system properties still apply.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A copy keeps every setting of the configuration it was made from, including relaxed ones such as <code>follow-alt-svc</code>, <code>follow-alt-svc-other-hosts</code>, <code>ssl.insecure-trust-all-certificates</code> and a disabled <code>ssl.endpoint-identification</code>. A client for hosts you do not control should set each of these itself.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>copy()</code> is experimental and may change in a future release.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The copy has its own pool, HTTP/2, WebSocket compression and TLS settings. The TLS settings include the key and store passwords, so the copy can load the same key and trust stores. The copy has the same <code>max-concurrent-requests</code> limit, but counts its requests separately. It shares external objects such as the SSL context, hostname verifier and proxy selector. It is not bound to configuration, so later configuration changes do not reach it.</p>
+</div>
+<div class="paragraph">
+<p>Proxy credentials you set explicitly are copied. Credentials that come from system properties are not copied: the copy reads them itself, using its own proxy type, so <code>http.proxyUser</code> and <code>http.proxyPassword</code> for an HTTP proxy, and <code>socks.proxyUser</code> and <code>socks.proxyPassword</code> for SOCKS. If you change the proxy type of the copy, different system properties apply. If you point the copy at a different proxy, set the credentials for that proxy on the copy: otherwise the copy sends the explicitly configured credentials of the original to it.</p>
+</div>
+<div class="paragraph">
+<p>The copy is a plain <a href="../api/io/micronaut/http/client/HttpClientConfiguration.html">HttpClientConfiguration</a>. It does not include service settings such as URLs, the context path and health checks, nor implementation-specific settings such as <code>micronaut.http.client.jdk.<strong></code>. A JDK client that the application context creates from the copy, as in the example, uses the application&#8217;s <code>micronaut.http.client.jdk.</strong></code> settings; one created with <code>HttpClient.create</code> uses their built-in defaults. These settings decide, for example, whether Micronaut or the JDK follows redirects.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_client_specific_configuration">Client Specific Configuration</h3>
 <div class="paragraph">
 <p>To have separate configuration per-client, there are a couple of options. You can configure <a href="#serviceDiscoveryManual">Service Discovery</a> manually in your configuration file (e.g. <code>application.yml</code>) and apply per-client configuration:</p>
@@ -67661,6 +67745,293 @@ event-loop-group = "other"</code></pre>
 </div>
 </div>
 </div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_isolated_http_clients">Isolated HTTP clients</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This API is experimental and may change in a future minor release.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Use <code>HttpClientRegistry.createIsolatedClient</code> to send requests to untrusted, absolute URLs, such as URLs a user supplied, without running application client filters or request customizers.
+For example, to fetch documents without propagating the current user&#8217;s credentials, inject <code>HttpClientRegistry&lt;?&gt;</code> (see <a href="../api/io/micronaut/http/client/HttpClientRegistry.html">HttpClientRegistry</a>) and create one client with a response size limit that you reuse and close with your bean.</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Fetching documents from untrusted URLs</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import io.micronaut.http.HttpRequest;
+import io.micronaut.http.HttpResponse;
+import io.micronaut.http.client.DefaultHttpClientConfiguration;
+import io.micronaut.http.client.HttpClient;
+import io.micronaut.http.client.HttpClientRegistry;
+import jakarta.annotation.PreDestroy;
+import jakarta.inject.Singleton;
+
+import java.net.URI;
+import java.time.Duration;
+
+@Singleton
+public class DocumentFetcher {
+    private final HttpClient client;
+
+    public DocumentFetcher(HttpClientRegistry&lt;?&gt; registry) {
+        var configuration = new DefaultHttpClientConfiguration();
+        configuration.setMaxContentLength(64 * 1024);
+        configuration.setRequestTimeout(Duration.ofSeconds(10)); // <b class="conum">(1)</b>
+        client = registry.createIsolatedClient(configuration);
+    }
+
+    public byte[] fetch(URI documentUrl) {
+        validate(documentUrl); // <b class="conum">(2)</b>
+        HttpResponse&lt;byte[]&gt; response = client.toBlocking().exchange(HttpRequest.GET(documentUrl), byte[].class);
+        if (response.code() != 200) { // <b class="conum">(3)</b>
+            throw new IllegalStateException("Unexpected status " + response.code()); // no URL: it may carry credentials
+        }
+        return response.body();
+    }
+
+    protected void validate(URI documentUrl) {
+        if (!"https".equalsIgnoreCase(documentUrl.getScheme()) || documentUrl.getHost() == null) {
+            throw new IllegalArgumentException("Only absolute https URLs with a host are allowed");
+        }
+        if (documentUrl.getPort() != -1 &amp;&amp; documentUrl.getPort() != 443) {
+            throw new IllegalArgumentException("Only the default https port is allowed");
+        }
+    }
+
+    @PreDestroy
+    public void close() { // <b class="conum">(4)</b>
+        client.close();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Fetching documents from untrusted URLs</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">import io.micronaut.http.HttpRequest
+import io.micronaut.http.client.DefaultHttpClientConfiguration
+import io.micronaut.http.client.HttpClient
+import io.micronaut.http.client.HttpClientRegistry
+import jakarta.annotation.PreDestroy
+import jakarta.inject.Singleton
+import java.net.URI
+import java.time.Duration
+
+@Singleton
+open class DocumentFetcher(registry: HttpClientRegistry&lt;*&gt;) {
+    private val client: HttpClient = registry.createIsolatedClient(
+        DefaultHttpClientConfiguration().apply {
+            maxContentLength = 64 * 1024
+            setRequestTimeout(Duration.ofSeconds(10)) // <b class="conum">(1)</b>
+        }
+    )
+
+    fun fetch(documentUrl: URI): ByteArray? {
+        validate(documentUrl) // <b class="conum">(2)</b>
+        val response = client.toBlocking().exchange(HttpRequest.GET&lt;Any&gt;(documentUrl), ByteArray::class.java)
+        check(response.code() == 200) { // <b class="conum">(3)</b>
+            "Unexpected status ${response.code()}" // no URL: it may carry credentials
+        }
+        return response.body()
+    }
+
+    protected open fun validate(documentUrl: URI) {
+        require("https".equals(documentUrl.scheme, ignoreCase = true) &amp;&amp; documentUrl.host != null) {
+            "Only absolute https URLs with a host are allowed"
+        }
+        require(documentUrl.port == -1 || documentUrl.port == 443) {
+            "Only the default https port is allowed"
+        }
+    }
+
+    @PreDestroy
+    fun close() { // <b class="conum">(4)</b>
+        client.close()
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Fetching documents from untrusted URLs</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">import io.micronaut.http.HttpRequest
+import io.micronaut.http.HttpResponse
+import io.micronaut.http.client.DefaultHttpClientConfiguration
+import io.micronaut.http.client.HttpClient
+import io.micronaut.http.client.HttpClientRegistry
+import jakarta.annotation.PreDestroy
+import jakarta.inject.Singleton
+
+import java.time.Duration
+
+@Singleton
+class DocumentFetcher {
+    private final HttpClient client
+
+    DocumentFetcher(HttpClientRegistry&lt;?&gt; registry) {
+        def configuration = new DefaultHttpClientConfiguration()
+        configuration.maxContentLength = 64 * 1024
+        configuration.requestTimeout = Duration.ofSeconds(10) // <b class="conum">(1)</b>
+        client = registry.createIsolatedClient(configuration)
+    }
+
+    byte[] fetch(URI documentUrl) {
+        validate(documentUrl) // <b class="conum">(2)</b>
+        HttpResponse&lt;byte[]&gt; response = client.toBlocking().exchange(HttpRequest.GET(documentUrl), byte[])
+        if (response.code() != 200) { // <b class="conum">(3)</b>
+            throw new IllegalStateException("Unexpected status ${response.code()}") // no URL: it may carry credentials
+        }
+        response.body()
+    }
+
+    protected void validate(URI documentUrl) {
+        if (!'https'.equalsIgnoreCase(documentUrl.scheme) || documentUrl.host == null) {
+            throw new IllegalArgumentException('Only absolute https URLs with a host are allowed')
+        }
+        if (documentUrl.port != -1 &amp;&amp; documentUrl.port != 443) {
+            throw new IllegalArgumentException('Only the default https port is allowed')
+        }
+    }
+
+    @PreDestroy
+    void close() { // <b class="conum">(4)</b>
+        client.close()
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The longest a request may take, the body included, so that a server that sends its response slowly cannot hold a thread. It applies to requests whose response the client reads whole, like this <code>exchange</code>, not to the streaming APIs.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Your own check of the destination. This one accepts only absolute <code>https</code> URLs with a host on the default port; override <code>validate</code> to allow other destinations. It does not check which addresses the host resolves to, see the note and warning below.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>The client does not follow redirects and <code>retrieve</code> treats a 3xx response as a success, so check the status.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>Micronaut calls the <code>@PreDestroy</code> method when it destroys the bean.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Always close isolated clients yourself, or their blocking view. Only the Netty registry closes forgotten ones when the application stops: it keeps a reference to each isolated client until the client is closed. The JDK registry does not track them.
+Create one client and reuse it rather than one per request: a new client has no pooled connections or TLS sessions, so each request pays for a new connection and handshake, and each JDK isolated client owns a selector thread.
+Each client owns its connections and the Netty implementation uses the application&#8217;s default event loops unless you set <code>event-loop-group</code>.</p>
+</div>
+<div class="paragraph">
+<p>Outside an application, such as in a command-line tool, <code>HttpClient.createIsolated(configuration)</code> creates the same client without an application context. It copies and ignores the same settings, but there are no beans to use: the Netty client runs on event loops of its own, which it closes when you close it, ignores <code>event-loop-group</code>, and fails if you set <code>address-resolver-group-name</code>, because that setting names a bean. JSON bodies work when a JSON mapper implementation, such as Micronaut Serialization or Jackson Databind, is on the classpath.</p>
+</div>
+<div class="paragraph">
+<p>The client copies these settings from the configuration you pass:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>timeouts, response size limits, decompression and connection pool settings. Both clients end a request whose response they read whole, such as <code>exchange</code> and <code>retrieve</code>, after <code>request-timeout</code>, or, when it is not set, after the read timeout plus one second, even while the body still arrives. This deadline does not apply to the streaming APIs, such as <code>dataStream</code>, <code>exchangeStream</code> and <code>jsonStream</code> of a <code>StreamingHttpClient</code>: they can keep delivering the body past it, and only the read timeout, which ends a request when no data arrives for that long, bounds them. To bound a streamed response, cancel the subscription yourself once your deadline passes. The Netty client closes idle connections after the <code>connection-pool-idle-timeout</code>, 60 seconds by default, or after 30 seconds when the configuration you pass sets it to <code>null</code>, so that the hosts you fetch from cannot keep connections open. The JDK client ignores this setting and closes them after 30 seconds by default (<code>jdk.httpclient.keepalive.timeout</code>).</p>
+</li>
+<li>
+<p><code>max-concurrent-requests</code>. Each isolated client counts its own requests, apart from the other clients of the configuration you pass.</p>
+</li>
+<li>
+<p>the address policy, an <a href="../api/io/micronaut/http/client/HttpClientAddressPolicy.html">HttpClientAddressPolicy</a> that checks the addresses the client connects to. Only the Netty client supports it: creating an isolated JDK client with a policy fails.</p>
+</li>
+<li>
+<p>the logger name. With TRACE logging on that logger, the client logs the content it receives from untrusted hosts.</p>
+</li>
+<li>
+<p><code>event-loop-group</code>, <code>dns-resolution-mode</code> and <code>address-resolver-group-name</code>, which only the Netty client uses. Without an <code>address-resolver-group-name</code>, and with the <code>DEFAULT</code> or <code>ROUND_ROBIN</code> <code>dns-resolution-mode</code>, the Netty client looks host names up with the JDK resolver on up to 8 threads that the isolated clients with the same one of these two modes share, not on the event loops, which the server may share, so a slow name server cannot stall them. A lookup that finds the 8 threads busy fails at once, and a warning is logged at most once a minute. The isolated clients of the application that use the same <code>dns-resolution-mode</code> share these threads, so a caller that makes one feature look up names whose name server never answers can make the isolated fetches of every other feature with that mode fail until those lookups time out. The lookups use the JVM DNS cache, see the <code>networkaddress.cache.ttl</code> and <code>networkaddress.cache.negative.ttl</code> security properties. For hosts chosen by untrusted input, prefer an asynchronous DNS resolver with a query timeout, such as a <code>DnsAddressResolverGroup</code> bean from <code>netty-resolver-dns</code> (add the dependency, Micronaut does not), named by <code>address-resolver-group-name</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>It ignores every other setting, including:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>SSL: trust store, key store, trust-all and hostname verification settings. Use <code>-Djavax.net.ssl.trustStore</code> to change the trust store.</p>
+</li>
+<li>
+<p>proxy settings</p>
+</li>
+<li>
+<p>redirects and Alt-Svc</p>
+</li>
+<li>
+<p>HTTP version, ALPN and plaintext mode settings</p>
+</li>
+<li>
+<p><code>allow-block-event-loop</code></p>
+</li>
+<li>
+<p>the <code>v4_0</code> pool <code>version</code>: the client always uses the current pool, which drops the state of the origins it no longer connects to</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Creating a client logs a warning when the configuration you pass or the JVM (<code>http.proxyHost</code>, <code>https.proxyHost</code>, <code>socksProxyHost</code>, <code>java.net.useSystemProxies</code>) sets a proxy, since the client connects directly. With debug logging enabled for <code>io.micronaut.http.client.IsolatedHttpClientConfiguration</code>, it also logs that it ignores SSL settings.
+The settings of the client cannot be changed after it is created.</p>
+</div>
+<div class="paragraph">
+<p>The client connects directly, skips redirects, verifies the server certificate and hostname with the JVM&#8217;s default trust store, which follows <code>javax.net.ssl.trustStore</code>, and sends no client certificate.
+A 3xx response is returned to you as is: to follow it, validate the <code>Location</code> header and send a new request yourself.
+The isolated JDK client checks the hostname even when the <code>jdk.internal.httpclient.disableHostnameVerification</code> system property is set.
+Bodies use the built-in handlers for strings, byte arrays, buffers and <code>Writable</code>, and JSON when the application has a JSON mapper. Application <code>MessageBodyReader</code>, <code>MessageBodyWriter</code> and codec beans are not used.
+Because application filters and customizers do not run, tracing, metrics and logging integrations built on them do not see the requests of an isolated client.
+The Netty registry includes its open isolated clients in a <a href="#gracefulShutdown">graceful shutdown</a>, which waits for their requests too, so a remote server that keeps a streamed response open delays the shutdown until its timeout.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+An isolated client cannot use an HTTP proxy. In networks where outbound traffic must go through a proxy, its requests fail to connect. Elsewhere its requests bypass the proxy, so restrict the destinations with your own validation and network egress rules, for example by blocking link-local metadata addresses such as <code>169.254.169.254</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Validate the destination before sending a request. Without an address policy, isolation does not restrict which hosts the client can reach, and it accepts plain <code>http</code> URLs: check the scheme too. The client sends headers and credentials you explicitly put on the request.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+The client resolves the host name again when it connects, so a name that resolved to a public address during validation can resolve to an internal one by then (DNS rebinding). Rewriting the URL to the validated IP address breaks the hostname check. With the Netty client, set an address policy on the configuration you pass, such as <code>HttpClientAddressPolicy.publicAddresses()</code>: it checks the addresses the client is about to connect to. The JDK client has no per-client resolver: only a JVM-wide <code>java.net.spi.InetAddressResolverProvider</code> can check its addresses.
+</td>
+</tr>
+</table>
 </div>
 </div>
 
