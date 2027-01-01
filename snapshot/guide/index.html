@@ -857,15 +857,17 @@
         
         <div class="toc-item" style="margin-left:20px" id="toc-item-openandaop"><a href="#openandaop"><strong>17.4.7</strong><span>Kotlin and AOP Advice</span></a></div>
         
-        <div class="toc-item" style="margin-left:20px" id="toc-item-kotlinretainparamnames"><a href="#kotlinretainparamnames"><strong>17.4.8</strong><span>Kotlin and Retaining Parameter Names</span></a></div>
+        <div class="toc-item" style="margin-left:20px" id="toc-item-kotlinObjects"><a href="#kotlinObjects"><strong>17.4.8</strong><span>Kotlin Objects as Beans</span></a></div>
         
-        <div class="toc-item" style="margin-left:20px" id="toc-item-coroutines"><a href="#coroutines"><strong>17.4.9</strong><span>Coroutines Support</span></a></div>
+        <div class="toc-item" style="margin-left:20px" id="toc-item-kotlinretainparamnames"><a href="#kotlinretainparamnames"><strong>17.4.9</strong><span>Kotlin and Retaining Parameter Names</span></a></div>
         
-        <div class="toc-item" style="margin-left:20px" id="toc-item-coroutineTracingContextPropagation"><a href="#coroutineTracingContextPropagation"><strong>17.4.10</strong><span>Coroutine Tracing Context Propagation</span></a></div>
+        <div class="toc-item" style="margin-left:20px" id="toc-item-coroutines"><a href="#coroutines"><strong>17.4.10</strong><span>Coroutines Support</span></a></div>
         
-        <div class="toc-item" style="margin-left:20px" id="toc-item-coroutineBuilderContextPropagation"><a href="#coroutineBuilderContextPropagation"><strong>17.4.11</strong><span>Request Context in Coroutine Builders</span></a></div>
+        <div class="toc-item" style="margin-left:20px" id="toc-item-coroutineTracingContextPropagation"><a href="#coroutineTracingContextPropagation"><strong>17.4.11</strong><span>Coroutine Tracing Context Propagation</span></a></div>
         
-        <div class="toc-item" style="margin-left:20px" id="toc-item-kotlinContextPropagation"><a href="#kotlinContextPropagation"><strong>17.4.12</strong><span>Reactive Context Propagation</span></a></div>
+        <div class="toc-item" style="margin-left:20px" id="toc-item-coroutineBuilderContextPropagation"><a href="#coroutineBuilderContextPropagation"><strong>17.4.12</strong><span>Request Context in Coroutine Builders</span></a></div>
+        
+        <div class="toc-item" style="margin-left:20px" id="toc-item-kotlinContextPropagation"><a href="#kotlinContextPropagation"><strong>17.4.13</strong><span>Reactive Context Propagation</span></a></div>
         
         <div class="toc-item" style="margin-left:10px" id="toc-item-scala"><a href="#scala"><strong>17.5</strong><span>Micronaut for Scala</span></a></div>
         
@@ -89401,7 +89403,64 @@ The <code>all-open</code> plugin does not handle methods. If you declare an AOP 
 </table>
 </div>
 
-<h2 id="kotlinretainparamnames"><a class="anchor" href="#kotlinretainparamnames"></a>17.4.8 Kotlin and Retaining Parameter Names</h2>
+<h2 id="kotlinObjects"><a class="anchor" href="#kotlinObjects"></a>17.4.8 Kotlin Objects as Beans</h2>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/languageSupport/kotlin/kotlinObjects.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="paragraph">
+<p>With KSP, a Kotlin <code>object</code> can be a bean, a <code>@Factory</code>, a <code>@ConfigurationProperties</code> class or an <code>@Introspected</code> type. The framework does not create an instance: the bean is the <code>INSTANCE</code> that Kotlin creates.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">@Singleton
+object Greeter {
+    @Inject
+    lateinit var messages: MessageSource
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>An <code>object</code> without a scope is a <code>@Singleton</code>. Any other scope, <code>@EachBean</code>, <code>@EachProperty</code>, and configuration nested in an <code>@EachProperty</code> class are compilation errors, because they need more than one instance.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+The JVM has one instance of an <code>object</code> for each class loader, not one for each <a href="../api/io/micronaut/context/ApplicationContext.html">ApplicationContext</a>. If two contexts use the same class loader, for example in tests, both inject into the same instance, and the second context replaces the dependencies and configuration that the first one set.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>If each context needs its own instance, declare a class instead, or produce the bean from a <code>@Factory</code> method. The factory can itself be an <code>object</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">@Factory
+object GreeterFactory {
+    @Singleton
+    fun greeter(messages: MessageSource): Greeter = Greeter(messages) <i class="conum" data-value="1"></i><b>(1)</b>
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Here <code>Greeter</code> is a class. Each context calls the method and gets its own instance.</td>
+</tr>
+</table>
+</div>
+
+<h2 id="kotlinretainparamnames"><a class="anchor" href="#kotlinretainparamnames"></a>17.4.9 Kotlin and Retaining Parameter Names</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/languageSupport/kotlin/kotlinretainparamnames.adoc"'>
@@ -89466,7 +89525,7 @@ If you use interfaces with default methods add <code>freeCompilerArgs = ["-Xjvm-
 </div>
 </div>
 
-<h2 id="coroutines"><a class="anchor" href="#coroutines"></a>17.4.9 Coroutines Support</h2>
+<h2 id="coroutines"><a class="anchor" href="#coroutines"></a>17.4.10 Coroutines Support</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/languageSupport/kotlin/coroutines.adoc"'>
@@ -89614,7 +89673,7 @@ interface HeadlineFlowClient {</code></pre>
 </table>
 </div>
 
-<h2 id="coroutineTracingContextPropagation"><a class="anchor" href="#coroutineTracingContextPropagation"></a>17.4.10 Coroutine Tracing Context Propagation</h2>
+<h2 id="coroutineTracingContextPropagation"><a class="anchor" href="#coroutineTracingContextPropagation"></a>17.4.11 Coroutine Tracing Context Propagation</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/languageSupport/kotlin/coroutineTracingContextPropagation.adoc"'>
@@ -89656,7 +89715,7 @@ class SimpleController(
 </div>
 </div>
 
-<h2 id="coroutineBuilderContextPropagation"><a class="anchor" href="#coroutineBuilderContextPropagation"></a>17.4.11 Request Context in Coroutine Builders</h2>
+<h2 id="coroutineBuilderContextPropagation"><a class="anchor" href="#coroutineBuilderContextPropagation"></a>17.4.12 Request Context in Coroutine Builders</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/languageSupport/kotlin/coroutineBuilderContextPropagation.adoc"'>
@@ -89762,7 +89821,7 @@ A builder that is called on a scope of its own, such as <code>GlobalScope.launch
 </table>
 </div>
 
-<h2 id="kotlinContextPropagation"><a class="anchor" href="#kotlinContextPropagation"></a>17.4.12 Reactive Context Propagation</h2>
+<h2 id="kotlinContextPropagation"><a class="anchor" href="#kotlinContextPropagation"></a>17.4.13 Reactive Context Propagation</h2>
 
 <div class='contribute-btn'>
     <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-core/edit/5.3.x/src/main/docs/guide/languageSupport/kotlin/kotlinContextPropagation.adoc"'>
